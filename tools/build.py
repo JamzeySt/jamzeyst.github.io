@@ -22,6 +22,7 @@ YOUTUBE = "https://www.youtube.com/@Jamzey-Dev"
 PATREON = "https://www.patreon.com/cw/JamzeyDev"
 EMAIL = "jamzeyst@gmail.com"
 FAB = "https://www.fab.com/sellers/Jamzey"
+LINKEDIN = "https://www.linkedin.com/company/jamzeyst"
 # Fill these in when they exist. Empty ones are left out of the site.
 ITCH = "https://jamzey.itch.io/"
 DISCORD = ""       # permanent invite, e.g. "https://discord.gg/xxxx"
@@ -33,7 +34,7 @@ def ext(href, text, cls=""):
     return f'<a{c} href="{href}" target="_blank" rel="noopener">{text}</a>'
 
 FIND_ME = [(STORE, "Unity Asset Store"), (FAB, "Fab"), (ITCH, "itch.io"), (YOUTUBE, "YouTube"),
-           (PATREON, "Patreon"), (DISCORD, "Discord"), (NEWSLETTER, "Newsletter")]
+           (LINKEDIN, "LinkedIn"), (PATREON, "Patreon"), (DISCORD, "Discord"), (NEWSLETTER, "Newsletter")]
 
 ASSETS = [
     dict(
