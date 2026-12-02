@@ -170,7 +170,7 @@ ASSETS = [
     ),
     dict(
         slug="scorch", name="Scorch", sub="Dynamic Fire & Burn System for HDRP",
-        store="https://assetstore.unity.com/packages/package/421656", version="1.1",
+        store="https://assetstore.unity.com/packages/package/421656", version="1.1", demo="https://jamzey.itch.io/scorch",
         pipelines=["HDRP"],
         tag="Fire that spreads, chars and burns through any object, without changing its materials.",
         lead="Mark objects as flammable and they catch, burn, char, smoulder and go out. A glowing front crawls "
