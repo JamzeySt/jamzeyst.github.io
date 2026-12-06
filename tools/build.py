@@ -361,7 +361,7 @@ def store_button(a, label):
         return f'<a class="btn btn-primary" href="{a["store"]}" target="_blank" rel="noopener">{label}</a>'
     return '<span class="btn btn-soon" aria-disabled="true">Coming soon to the Asset Store</span>'
 
-def head(title, desc, path=""):
+def head(title, desc, path="", image=""):
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -373,7 +373,7 @@ def head(title, desc, path=""):
 <meta property="og:description" content="{escape(desc)}">
 <meta property="og:type" content="website">
 <meta property="og:url" content="{URL}{path}">
-<meta property="og:image" content="{URL}img/{'social' if not path else path.replace('.html', '') + '/card'}.jpg">
+<meta property="og:image" content="{URL}img/{image or ('social' if not path else path.replace('.html', '') + '/card')}.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#E9E7DA">
 <script>try{{if(localStorage.getItem("theme")==="dark"){{document.documentElement.dataset.theme="dark";document.querySelector('meta[name="theme-color"]').content="#141312"}}}}catch(e){{}}</script>
@@ -393,6 +393,7 @@ def head(title, desc, path=""):
       <a href="index.html#assets">Assets</a>
       <a href="index.html#videos">Videos</a>
       <a href="index.html#about">About</a>
+      <a href="work.html">Work with me</a>
       <a class="nav-pz" href="pzenos.html" data-zenos>P_Zenos</a>
       {ext(PATREON, "Patreon")}{(chr(10) + "      " + ext(DISCORD, "Discord")) if DISCORD else ""}
       {ext(STORE, "Asset Store", "btn btn-primary btn-small")}
@@ -585,6 +586,114 @@ def index():
 </div>
 </main>
 """ + FOOT
+
+def work():
+    """The services page. Custom jobs sold through channels we own - never to Asset Store
+    customer data, which the Unity Provider Agreement (5.4.2) forbids."""
+    enquiry = f"mailto:{EMAIL}?subject=Custom%20work%20enquiry"
+    tiers = [
+        ("Integration &mdash; from $250", [
+            "I drop an existing asset into your project",
+            "Tuned to your scene, lighting and target platform",
+            "A performance pass on the hardware you actually ship to",
+            "Usually half a day to a day"]),
+        ("Custom effect &mdash; from $1,200", [
+            "A new effect built on top of my systems",
+            "Matched to your materials, behaviour and art direction",
+            "Written scope and a fixed delivery date before I start",
+            "Usually three to seven days"]),
+        ("Something bigger", [
+            "Weather, surface or VFX systems built from scratch",
+            "Source access or team-wide licences",
+            "Priced per project once I understand the scope",
+            "Tell me what you are building"]),
+    ]
+    steps = [
+        ("You brief me", [
+            "Your Unity version and render pipeline",
+            "What the effect needs to do, and where it has to run",
+            "Your deadline and a rough budget"]),
+        ("I quote", [
+            "A fixed price and a delivery date, in writing",
+            "Or an honest no, if it is not something I should take",
+            "No charge for the quote"]),
+        ("I build it", [
+            "Half up front, the rest on delivery",
+            "One round of revisions inside the agreed scope",
+            "Delivered as a Unity package with a short written handover"]),
+    ]
+
+    def grid(items):
+        return "".join(
+            f'<div class="feature"><h3>{h}</h3><ul>'
+            + "".join(f"<li>{escape(li)}</li>" for li in lis) + "</ul></div>"
+            for h, lis in items)
+
+    facts = ["Fixed price, quoted up front", "Unity 6 &middot; HDRP &amp; URP",
+             "Two projects a month", "Reply within two working days"]
+    specs = [("Minimum job", "$250"), ("Unity", "6.0 LTS or newer preferred"),
+             ("Render pipelines", "HDRP &amp; URP"), ("Shortest lead time", "Two weeks"),
+             ("Payment", "Half up front, half on delivery"), ("Capacity", "Two projects a month")]
+
+    return head(
+        "Work with me · Custom Unity VFX & integrations · Jamzey St.",
+        "Custom weather, surface and VFX work for Unity, built on the systems behind Frostfall, "
+        "Downpour, Scorch and Carve. Fixed price, quoted up front.",
+        "work.html", image="social") + f"""<main id="main">
+<section class="hero">
+  <img class="blocks blocks-left" src="img/blocks-left.svg" alt="" width="345" height="274" decoding="async">
+  <img class="blocks blocks-right" src="img/blocks-right.svg" alt="" width="566" height="562" decoding="async">
+  <div class="wrap">
+    <span class="eyebrow">Custom work</span>
+    <h1>Work <em>with me</em></h1>
+    <p class="lead">I build weather, surface and VFX systems for Unity &mdash; the same tech behind Frostfall,
+      Downpour, Scorch and Carve. If you need one of them bent to your project, or something new entirely,
+      I take on a small number of custom jobs.</p>
+    <div class="cta">
+      <a class="btn btn-primary" href="{enquiry}">Start a project</a>
+      <a class="btn btn-ghost" href="index.html#assets">See the assets</a>
+    </div>
+  </div>
+</section>
+
+<div class="facts">{"".join(f"<span>{f}</span>" for f in facts)}</div>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head">
+      <div><div class="kicker">What I take on</div><h2>Three ways <em>to work</em></h2></div>
+      <p>Every job is quoted as a fixed price against a written scope, so you know the cost and the date before
+        anything starts.</p>
+    </div>
+    <div class="features">{grid(tiers)}</div>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head"><div><div class="kicker">How it works</div><h2>Three <em>steps</em></h2></div></div>
+    <div class="features">{grid(steps)}</div>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><div class="kicker">Before you write</div><h2>The short <em>version</em></h2></div>
+      <p>The more of this your first email answers, the faster I can give you a real number.</p>
+    </div>
+    <dl class="specs">{"".join(f"<div><dt>{t}</dt><dd>{d}</dd></div>" for t, d in specs)}</dl>
+    <p style="margin-top:28px;color:var(--muted);max-width:660px;font-size:16px">
+      Your project files, your art and anything specific to your game stay yours. Unless you are paying for
+      exclusivity, I keep the right to generalise techniques I develop into future assets &mdash; it is written
+      into the agreement, so there are no surprises later.
+    </p>
+    <div style="margin-top:36px"><a class="btn btn-primary" href="{enquiry}">Tell me what you are building</a></div>
+  </div>
+</section>
+</main>
+""" + FOOT
+
 
 def product(a):
     others = [o for o in ASSETS if o is not a]
@@ -855,4 +964,5 @@ write("index.html", index())
 for a in ASSETS:
     write(f"{a['slug']}.html", product(a))
 write("pzenos.html", zenos())
-print("built", 2 + len(ASSETS), "pages")
+write("work.html", work())
+print("built", 3 + len(ASSETS), "pages")
