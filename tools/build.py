@@ -23,6 +23,7 @@ PATREON = "https://www.patreon.com/cw/JamzeyDev"
 EMAIL = "jamzeyst@gmail.com"
 FAB = "https://www.fab.com/sellers/Jamzey"
 LINKEDIN = "https://www.linkedin.com/company/jamzeyst"
+ARTSTATION = "https://www.artstation.com/jamzey"
 # Fill these in when they exist. Empty ones are left out of the site.
 ITCH = "https://jamzey.itch.io/"
 DISCORD = ""       # permanent invite, e.g. "https://discord.gg/xxxx"
@@ -33,7 +34,7 @@ def ext(href, text, cls=""):
     c = f' class="{cls}"' if cls else ""
     return f'<a{c} href="{href}" target="_blank" rel="noopener">{text}</a>'
 
-FIND_ME = [(STORE, "Unity Asset Store"), (FAB, "Fab"), (ITCH, "itch.io"), (YOUTUBE, "YouTube"),
+FIND_ME = [(STORE, "Unity Asset Store"), (FAB, "Fab"), (ITCH, "itch.io"), (ARTSTATION, "ArtStation"), (YOUTUBE, "YouTube"),
            (LINKEDIN, "LinkedIn"), (PATREON, "Patreon"), (DISCORD, "Discord"), (NEWSLETTER, "Newsletter")]
 
 ASSETS = [
