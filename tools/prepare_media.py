@@ -2,21 +2,26 @@
 python tools/prepare_media.py [slug ...] [--force] [--logo <path to logo png>]
 With slugs, only those assets are processed. Existing images are skipped unless --force.
 The social image, J mark and favicon are only rebuilt when --logo is given.
-A pick containing "/" is a path under MEDIA with its extension (to mix folders, e.g. 1.1 store images).
+A pick containing "/" is a path under MEDIA with its extension (to mix folders, e.g. 1.1 store images);
+a (path, name) pair does the same with its own file name on the site.
 """
 import math, os, sys
 from PIL import Image
 
 SITE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MEDIA = "D:/StoreAssetProjects_Media/Publishing"
+F2 = "Frostfall/marketing_2.0/upload_2.0/"
 
 GALLERY = {
-    "frostfall": ("Frostfall/Fab/Gallery", ".jpg", ["Frostfall/gallery_v2/fab/01_hero.jpg", "Frostfall/gallery_v2/fab/02_golden_trail.jpg",
-                                                    "Frostfall/gallery_v2/fab/03_footprints.jpg", "03_overlay_before_after",
-                                                    "Frostfall/gallery_v2/fab/04_trench_dusk.jpg", "Frostfall/gallery_v2/fab/05_aerial_midday.jpg",
-                                                    "Frostfall/gallery_v2/fab/06_rocks_windy.jpg", "Frostfall/gallery_v2/fab/07_shelter_bluehour.jpg",
-                                                    "Frostfall/gallery_v2/fab/08_night_moonlit.jpg", "Frostfall/gallery_v2/fab/09_blizzard_trail.jpg",
-                                                    "04_trench", "05_shelter", "06_calm_to_blizzard", "10_wind_driven_snow", "14_presets"]),
+    # Same images, same order as the Asset Store listing (2.0, slides 2 to 13); the 3:2 cover comes first.
+    "frostfall": ("Frostfall/marketing_2.0/upload_2.0", ".png", [
+        (F2 + "A_replaces_old/key_images/Cover_1950x1300_HDRP-URP.png", "cover"),
+        F2 + "B_new_features/screenshots/15_winter_drive_demo.png", F2 + "B_new_features/screenshots/02_eight_weathers.png",
+        F2 + "B_new_features/screenshots/08_snow_on_firs.png", F2 + "B_new_features/screenshots/09_ice_storms.png",
+        F2 + "B_new_features/screenshots/10_tyre_marks.png", F2 + "B_new_features/screenshots/07_day_dusk_night.png",
+        F2 + "B_new_features/screenshots/11_tracks_from_anything.png", F2 + "B_new_features/screenshots/13_snow_paint.png",
+        F2 + "B_new_features/screenshots/14_unity_terrains.png", F2 + "A_replaces_old/screenshots/06_blizzards.png",
+        F2 + "A_replaces_old/screenshots/03_deep_snow.png"]),
     "downpour": ("Downpour/Fab/Gallery", ".jpg", ["Downpour/v11_media/StoreMedia/V11_01_Hero.png", "Downpour/v11_media/StoreMedia/V11_02_Lit_Rain.png",
                                                   "Downpour/v11_media/StoreMedia/V11_03_Lamp_Glow.png", "Downpour/v11_media/StoreMedia/V11_05_Slope_Flow.png",
                                                   "Downpour/v11_media/StoreMedia/V11_04_Slopes.png", "Downpour/v11_media/StoreMedia/V11_06_Wall_Streams.png",
@@ -54,8 +59,8 @@ GALLERY = {
 }
 CARD = {"editor-customizer": "Editor Customizer/StoreMedia_v5/KeyImages/YouTube_Thumbnail_v5_1280x720.png",
         "downpour": "Downpour/v11_media/StoreMedia/V11_01_Hero.png",
-        "frostfall": "Frostfall/key_images_v2/Fab_Thumbnail_1920x1080.jpg"}
-HERO = {"frostfall": "Frostfall/key_images_v2/Fab_Thumbnail_1920x1080.jpg",
+        "frostfall": F2 + "A_replaces_old/key_images/Fab_Thumbnail_1920x1080.jpg"}
+HERO = {"frostfall": F2 + "A_replaces_old/key_images/Fab_Thumbnail_1920x1080.jpg",
         "downpour": "Downpour/v11_media/StoreMedia/V11_01_Hero.png"}
 
 args = sys.argv[1:]
@@ -73,7 +78,9 @@ def save(im, path, width, q=82):
     im.save(path, "JPEG", quality=q, optimize=True, progressive=True)
 
 def source(folder, ext, pick):
-    """(media-relative path, site name) for a gallery pick."""
+    """(media-relative path, site name) for a gallery pick: a name, a path, or a (path, site name) pair."""
+    if isinstance(pick, tuple):
+        return pick
     if "/" in pick:
         return pick, os.path.splitext(os.path.basename(pick))[0].lower()
     return f"{folder}/{pick}{ext}", pick.lower()
