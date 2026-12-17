@@ -171,23 +171,32 @@ ASSETS = [
     ),
     dict(
         slug="scorch", name="Scorch", sub="Dynamic Fire & Burn System for HDRP",
-        store="https://assetstore.unity.com/packages/package/421656", version="1.1", demo="https://jamzey.itch.io/scorch",
+        store="https://assetstore.unity.com/packages/package/421656", version="2.0", demo="https://jamzey.itch.io/scorch",
         pipelines=["HDRP"],
         tag="Fire that spreads, chars and burns through any object, without changing its materials.",
         lead="Mark objects as flammable and they catch, burn, char, smoulder and go out. A glowing front crawls "
              "across each surface, neighbours heat up and catch in turn, and water puts it all out again. The char "
-             "is drawn as a decal, so it works on your existing HDRP materials without changing a single one.",
+             "is drawn as a decal, so it works on your existing HDRP materials without changing a single one. "
+             "Scorch 2.0 adds a night demo you walk through in first person, a new char and 24 fixes.",
         videos=[("wIvYNtdIUYg", "Scorch trailer", "Dynamic fire & burn system for HDRP"),
                 ("udAjyNgGtLE", "Scorch 1.1 update", "Particles Enhanced: sharp, realistic flames")],
+        new=("New in 2.0", ["House in the Woods, a night demo: walk up to a log house in first person and watch a "
+                            "woodpile fire take it room by room, with nothing scripted",
+                            "Each room's lights go out as the fire reaches it",
+                            "A new char: soot ahead of the burn front, cracks along the grain and an ash crust, "
+                            "in a Flat or Bevelled style",
+                            "Faster: cheaper char and scorch marks, and glow passes that switch off when nothing glows",
+                            "The Lumber Yard demo: about 100 objects on fire at once, in place of the old market scene",
+                            "24 fixes, including heat haze in built games"]),
         features=[
-            ("Burns what you have", ["Char, soot and glowing embers on your existing HDRP materials",
+            ("Burns what you have", ["Char, soot, ash and glowing ember cracks on your existing HDRP materials",
                                      "A glowing burn front that climbs faster than it spreads down",
                                      "Burns move with the object, and burnt stays burnt"]),
             ("Fire that behaves", ["Spreads object to object, faster downwind and upward",
                                    "7 material presets, from paper and hay to hardwood beams",
                                    "Dies down into smouldering embers before going out"]),
             ("Three flame modes", ["Particles: soft, layered and cheap enough for a burning street",
-                                   "Particles Enhanced (1.1): sharp, torn flames baked from a 3D combustion simulation",
+                                   "Particles Enhanced: sharp, torn flames baked from a 3D combustion simulation",
                                    "Volumetric: a live 3D simulation for hero fires; switch any time"]),
             ("Water & explosions", ["Hoses, buckets and rain put fires out in a burst of steam",
                                     "Soaked walls make firebreaks that dry out again",
@@ -196,7 +205,7 @@ ASSETS = [
                                       "Firelight with soft shadows; soot and blast marks on any surface",
                                       "Original fire, crackle, steam and explosion sounds"]),
             ("Workflow", ["Fire Manager with a live monitor and one-click setup check",
-                          "Quality tiers Low to Ultra with a live cost readout (1.1)",
+                          "Quality tiers Low to Ultra with a live cost readout",
                           "C# API with events, heat queries and save/restore"]),
         ],
         gallery=[("01_hero", "The house in the woods fully on fire at night"),
@@ -213,8 +222,9 @@ ASSETS = [
                  ("13_features", "Everything in Scorch"), ("14_scripting", "Built for gameplay: the C# API"),
                  ("25_enhanced_settings", "Particles Enhanced settings"), ("26_whats_new_1.1", "What's new in 1.1")],
         specs=[("Unity", "6.0 LTS or newer"), ("Render pipeline", "HDRP 17.0+"),
-               ("Flame modes", "Particles, Enhanced, Volumetric"), ("Version", "1.1"),
-               ("Demo scenes", "3, incl. a 100-object large-scale demo"), ("Content", "100% original")],
+               ("Flame modes", "Particles, Enhanced, Volumetric"), ("Version", "2.0"),
+               ("Demo scenes", "4, incl. House in the Woods and the Lumber Yard"),
+               ("Content", "Original; House demo art CC BY 4.0 & CC0")],
     ),
     dict(
         slug="editor-customizer", name="Editor Customizer", sub="Themes, Hierarchy, Toolbar & Editor Health",
@@ -570,8 +580,9 @@ def index():
       <h2>Making worlds feel <em>alive</em></h2>
       <p>Jamzey St. is an independent studio making environment tools for Unity: snow that piles up and takes
         footprints, rain that soaks surfaces, fire that spreads and chars, and surfaces with real depth.</p>
-      <p>Every package is built and tested in Unity 6, uses its own original textures, meshes and shaders, and is
-        designed to work with the scenes and shaders you already have.</p>
+      <p>Every package is built and tested in Unity 6, runs on its own original textures, meshes and shaders, and is
+        designed to work with the scenes and shaders you already have. Where a demo scene uses third-party art,
+        it is openly licensed and credited.</p>
     </div>
     <div class="promises">
       <div class="promise"><i>01</i><div><b>Any shader, no material changes</b><span>Effects layer onto your existing scene through render passes.</span></div></div>
