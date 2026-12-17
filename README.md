@@ -9,6 +9,8 @@ The old address, https://0jamzey0.github.io/, forwards every page here.
 
 - After `prepare_media.py`, run `python tools/to_webp.py` to make the WebP versions the pages use (the JPG card/social files stay for link previews), then `python tools/build.py`.
 - Fonts are self-hosted in `fonts/`.
+- `build.py` also writes `404.html`, `sitemap.xml` and `robots.txt`, and puts schema.org structured data and a
+  canonical link in every page. Seasonal snow is `SNOW` near the top of `build.py`; the homepage news pill is `NEWS`.
 - P_Zenos shots: `python tools/prepare_zenos.py` converts `F:/P_ZeonVer1/Screenshots` into `img/pzenos/`.
 - `blockbloom/` (the game's own section: page and privacy policy, hand-written, not made by `build.py`; to move to its own
   site later) and `app-ads.txt` at the root (AdMob reads it there; keep it). Google Play and the game link to

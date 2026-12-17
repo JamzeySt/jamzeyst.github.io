@@ -1,11 +1,11 @@
 ﻿"""Generates index.html and one page per asset. Edit the data below, then: python tools/build.py"""
-import hashlib, os
+import hashlib, json, os
 from html import escape
 
 SITE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 VER = hashlib.sha1(b"".join(open(os.path.join(SITE, f), "rb").read()
                             for f in ("css/style.css", "css/gate.css", "css/zenos.css", "js/site.js", "js/grid.js",
-                                      "js/gate.js", "js/zenos.js"))).hexdigest()[:8]
+                                      "js/gate.js", "js/zenos.js", "js/snow.js"))).hexdigest()[:8]
 
 
 def img(path):
@@ -29,6 +29,15 @@ ITCH = "https://jamzey.itch.io/"
 DISCORD = ""       # permanent invite, e.g. "https://discord.gg/xxxx"
 NEWSLETTER = ""    # signup page, e.g. "https://buttondown.com/jamzey"
 GOATCOUNTER = ""   # GoatCounter site code, e.g. "jamzey" for jamzey.goatcounter.com
+
+# Seasonal: falling snow over the Jamzey St. pages, plus snow on the band and footer edges.
+# Visitors can switch it off with the snowflake button. Set False after the holidays and rebuild.
+SNOW = True
+# The pill above the homepage headline: (label, text, link). Set to None to hide it.
+NEWS = ("New", "Scorch 2.0: a night demo, a new char and 24 fixes", "scorch.html")
+# Each asset's accent colour, used for card glows, feature markers and its page's hero light.
+ACCENT = {"frostfall": "#7DB9E8", "downpour": "#3FA7B5", "carve": "#B8925A", "scorch": "#E25E22",
+          "editor-customizer": "#8B6CF0"}
 
 def ext(href, text, cls=""):
     c = f' class="{cls}"' if cls else ""
@@ -381,30 +390,66 @@ def store_button(a, label):
         return f'<a class="btn btn-primary" href="{a["store"]}" target="_blank" rel="noopener">{label}</a>'
     return '<span class="btn btn-soon" aria-disabled="true">Coming soon to the Asset Store</span>'
 
-def head(title, desc, path="", image=""):
+SNOW_BTN = (
+    '<button class="snow-toggle" type="button" aria-label="Falling snow" aria-pressed="true" title="Turn the snow off">'
+    '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">'
+    + "".join(f'<path transform="rotate({r} 12 12)" d="M12 2.5v19M12 5.5 9.6 3.4M12 5.5l2.4-2.1M12 18.5l-2.4 2.1M12 18.5l2.4 2.1"/>'
+              for r in (0, 60, 120)) + "</svg></button>")
+
+def accent(a):
+    return f' style="--accent:{ACCENT[a["slug"]]}"' if a["slug"] in ACCENT else ""
+
+def clip(text, n=158):
+    """Shorten text for a meta description at a word boundary, so search results never end mid-word."""
+    if len(text) <= n:
+        return text
+    return text[:n].rsplit(" ", 1)[0].rstrip(",.;:—-") + "…"
+
+def jsonld(*items):
+    """Structured data for search engines (schema.org). Only facts that are already on the page."""
+    data = items[0] if len(items) == 1 else {"@context": "https://schema.org", "@graph": list(items)}
+    if len(items) == 1:
+        data = {"@context": "https://schema.org", **data}
+    return '<script type="application/ld+json">' + json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") + "</script>"
+
+ORG = {"@type": "Organization", "@id": URL + "#org", "name": "Jamzey St.", "url": URL, "logo": URL + "favicon.png",
+       "email": EMAIL, "sameAs": [h for h, _ in FIND_ME if h]}
+
+def crumbs(name, path):
+    return {"@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": "Jamzey St.", "item": URL},
+        {"@type": "ListItem", "position": 2, "name": name, "item": URL + path}]}
+
+def head(title, desc, path="", image="", ld="", videos=False, robots=""):
     return f"""<!doctype html>
-<html lang="en">
+<html lang="en"{' class="festive"' if SNOW else ""}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{escape(title)}</title>
-<meta name="description" content="{escape(desc)}">
+<meta name="description" content="{escape(desc)}">{f'''
+<meta name="robots" content="{robots}">''' if robots else f'''
+<link rel="canonical" href="{URL}{path}">'''}
+<meta property="og:site_name" content="Jamzey St.">
+<meta property="og:locale" content="en_US">
 <meta property="og:title" content="{escape(title)}">
 <meta property="og:description" content="{escape(desc)}">
 <meta property="og:type" content="website">
 <meta property="og:url" content="{URL}{path}">
 <meta property="og:image" content="{URL}img/{image or ('social' if not path else path.replace('.html', '') + '/card')}.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#E9E7DA">
-<script>try{{if(localStorage.getItem("theme")==="dark"){{document.documentElement.dataset.theme="dark";document.querySelector('meta[name="theme-color"]').content="#141312"}}}}catch(e){{}}</script>
+<meta name="theme-color" content="#E9E7DA">{'''
+<link rel="dns-prefetch" href="https://i.ytimg.com">''' if videos else ""}
+<script>document.documentElement.classList.add("js");try{{if(localStorage.getItem("theme")==="dark"){{document.documentElement.dataset.theme="dark";document.querySelector('meta[name="theme-color"]').content="#141312"}}}}catch(e){{}}</script>
 <script>try{{if(sessionStorage.getItem("pz-nav")==="jamzey"&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("jz-arrive")}}catch(e){{}}</script>
 <link rel="icon" href="favicon.png">
 <link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/style.css?v={VER}">
-<link rel="stylesheet" href="css/gate.css?v={VER}">
+<link rel="stylesheet" href="css/gate.css?v={VER}">{chr(10) + ld if ld else ""}
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
+<div class="progress" aria-hidden="true"></div>
 <header class="top">
   <div class="wrap">
     <a class="brand" href="index.html"><img src="img/mark.webp" alt="" width="28" height="34" decoding="async">Jamzey St.</a>
@@ -418,6 +463,7 @@ def head(title, desc, path="", image=""):
       {ext(PATREON, "Patreon")}{(chr(10) + "      " + ext(DISCORD, "Discord")) if DISCORD else ""}
       {ext(STORE, "Asset Store", "btn btn-primary btn-small")}
     </nav>
+    {SNOW_BTN if SNOW else ""}
     <button class="theme-toggle" type="button" aria-label="Night mode" aria-pressed="false" title="Switch to night mode">
       <span class="tt-sky" aria-hidden="true"><i class="tt-cloud c1"></i><i class="tt-cloud c2"></i><i class="tt-star s1"></i><i class="tt-star s2"></i><i class="tt-star s3"></i><i class="tt-star s4"></i></span>
       <span class="tt-knob" aria-hidden="true"><svg class="tt-icon" viewBox="0 0 24 24">
@@ -450,8 +496,10 @@ FOOT = f"""<footer>
     <p class="fine">© 2026 Jamzey St. Unity is a trademark of Unity Technologies; this site is not affiliated with Unity.</p>
   </div>
 </footer>
+<button class="to-top" type="button" aria-label="Back to top"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
 <script src="js/site.js?v={VER}"></script>
-<script src="js/grid.js?v={VER}"></script>
+<script src="js/grid.js?v={VER}"></script>{f'''
+<script src="js/snow.js?v={VER}"></script>''' if SNOW else ""}
 <template id="pz-gate-tpl">{gate()}</template>
 <script src="js/gate.js?v={VER}"></script>{f'''
 <script data-goatcounter="https://{GOATCOUNTER}.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>''' if GOATCOUNTER else ""}
@@ -468,16 +516,18 @@ def video(vid, title, note):
     return (f'<figure class="video"><button class="yt" data-id="{vid}" aria-label="Play {escape(title)}">'
             f'<span class="play"></span></button>{cap}</figure>')
 
-def card(a):
-    return f"""<a class="card" href="{a['slug']}.html">
+def card(a, wide=False):
+    ribbon = f'<span class="ribbon">Version {escape(a["version"])}</span>' if wide and a.get("version") else ""
+    return f"""<a class="card{' wide' if wide else ''}" href="{a['slug']}.html"{accent(a)}>
   <div class="shot">{f'<span class="status">{a["status"]}</span>' if a.get("status") else ""}<img src="{img(f"img/{a['slug']}/card.webp")}" alt="{a['name']}" loading="lazy" decoding="async" width="960" height="540"></div>
   <div class="body">
-    {chips(a)}
+    {ribbon}{chips(a)}
     <h3>{a['name']}</h3>
     <span class="tag">{escape(a['sub'])}</span>
     <p>{escape(a['tag'])}</p>
-    <span class="more">View asset →</span>
+    <span class="more">View asset <i>→</i></span>
   </div>
+  <span class="glare" aria-hidden="true"></span>
 </a>"""
 
 def teaser(a):
@@ -487,9 +537,21 @@ def teaser(a):
     {chips(a)}
     <span class="tag">{escape(a['sub'])}</span>
     <p>{escape(a['tag'])}</p>
-    <span class="more">Follow progress on Patreon →</span>
+    <span class="more">Follow progress on Patreon <i>→</i></span>
   </div>
+  <span class="glare" aria-hidden="true"></span>
 </a>"""
+
+def reel():
+    """The hero showreel: every asset's card image on a slow loop. The copy is hidden from screen readers."""
+    def item(a, hidden):
+        attrs = ' tabindex="-1" aria-hidden="true"' if hidden else ""
+        return (f'<a class="reel-item" href="{a["slug"]}.html" draggable="false"{accent(a)}{attrs}>'
+                f'<img src="{img(f"img/{a["slug"]}/card.webp")}" alt="" width="960" height="540" decoding="async" draggable="false"'
+                f'{" loading=\"lazy\"" if hidden else ""}>'
+                f'<span>{escape(a["name"])}<small>{escape(a["sub"])}</small></span></a>')
+    return ('<div class="reel" role="region" aria-label="All assets. Drag or swipe to scroll."><div class="reel-track">' + "".join(item(a, False) for a in ASSETS) +
+            "".join(item(a, True) for a in ASSETS) + "</div></div>")
 
 def index():
     # One video per asset on the homepage (its main trailer); updates stay on the product pages.
@@ -497,21 +559,29 @@ def index():
     live = sum(1 for a in ASSETS if a["store"])
     return head("Jamzey St. · Weather, surfaces & VFX for Unity",
                 "Drop-in environment tools for Unity: deformable snow, rain and wet surfaces, spreading fire, and "
-                "silhouette parallax occlusion mapping for HDRP and URP.") + f"""
+                "silhouette parallax occlusion mapping for HDRP and URP.",
+                ld=jsonld(ORG, {"@type": "WebSite", "@id": URL + "#site", "name": "Jamzey St.", "url": URL,
+                                "publisher": {"@id": URL + "#org"}},
+                          {"@type": "ItemList", "name": "Jamzey St. assets for Unity", "itemListElement": [
+                              {"@type": "ListItem", "position": i + 1, "url": f"{URL}{a['slug']}.html", "name": a["name"]}
+                              for i, a in enumerate(ASSETS)]}),
+                videos=True) + f"""
 <main id="main">
 <section class="hero">
   <img class="blocks blocks-left" src="img/blocks-left.svg" alt="" width="345" height="274" decoding="async">
   <img class="blocks blocks-right" src="img/blocks-right.svg" alt="" width="566" height="562" decoding="async">
   <div class="wrap">
+    {f'<a class="news" href="{NEWS[2]}"><b>{escape(NEWS[0])}</b>{escape(NEWS[1])} <i>→</i></a>' if NEWS else ""}
     <span class="eyebrow">Jamzey St.</span>
     <h1>Weather, surfaces <em>&amp;</em> VFX</h1>
     <p class="lead">Drop-in environment tools for Unity. Snow that takes footprints, rain that soaks every surface,
       fire that spreads and chars, and relief with real depth, all working on any shader with no material changes.</p>
     <div class="cta">
-      <a class="btn btn-primary" href="#assets">Browse assets</a>
+      <a class="btn btn-primary" href="#assets">Browse assets <span class="arr">→</span></a>
       <a class="btn btn-ghost" href="#videos">Watch the trailers</a>
     </div>
   </div>
+  {reel()}
 </section>
 <div class="facts">
   <span>{live} assets on the Unity Asset Store</span>
@@ -522,19 +592,19 @@ def index():
 
 <section id="assets">
   <div class="wrap">
-    <div class="sec-head">
+    <div class="sec-head" data-anim="up">
       <div><div class="kicker">Asset Store</div><h2>The <em>assets</em></h2></div>
       <p>Each package drops into an existing scene, ships with playable demos, and is documented for people who'd
         rather build their game than read a manual.</p>
     </div>
-    <div class="cards{' two' if len(ASSETS) % 3 else ''}">
-{"".join(card(a) for a in ASSETS)}
+    <div class="cards{' bento' if len(ASSETS) % 2 else ' two'}" data-anim="stagger">
+{"".join(card(a, wide=(i == 0 and len(ASSETS) % 2 == 1)) for i, a in enumerate(ASSETS))}
     </div>
   </div>
 </section>
 
 <section id="pzenos" class="pz-portal">
-  <div class="wrap">
+  <div class="wrap" data-anim="up">
     <a class="pz-portal-link" href="pzenos.html" data-zenos>
       <span class="pz-portal-bg"><img src="{pz_img(19)}" alt="" loading="lazy" decoding="async" width="1920" height="1080"></span>
       <span class="pz-portal-in">
@@ -550,11 +620,11 @@ def index():
 
 <section id="upcoming">
   <div class="wrap">
-    <div class="sec-head">
+    <div class="sec-head" data-anim="up">
       <div><div class="kicker">In the workshop</div><h2>Coming <em>next</em></h2></div>
       <p>Sand and autumn leaves are on the bench. Patreon members see them first.</p>
     </div>
-    <div class="cards{' two' if len(UPCOMING) % 3 else ''}">
+    <div class="cards{' two' if len(UPCOMING) % 3 else ''}" data-anim="stagger">
 {"".join(teaser(a) for a in UPCOMING)}
     </div>
   </div>
@@ -562,11 +632,11 @@ def index():
 
 <section id="videos" class="dark">
   <div class="wrap">
-    <div class="sec-head">
+    <div class="sec-head" data-anim="up">
       <div><div class="kicker">Videos</div><h2>See them <em>in motion</em></h2></div>
       <p>Trailers and update videos, captured in real time in Unity.</p>
     </div>
-    <div class="videos{' lead-wide' if len(vids) % 2 else ''}">
+    <div class="videos{' lead-wide' if len(vids) % 2 else ''}" data-anim="stagger">
 {"".join(video(*v) for v in vids)}
     </div>
     <div class="channel"><a class="btn btn-ghost" href="{YOUTUBE}" target="_blank" rel="noopener">Visit the YouTube channel</a></div>
@@ -575,7 +645,7 @@ def index():
 
 <section id="about">
   <div class="wrap about">
-    <div class="text">
+    <div class="text" data-anim="up">
       <div class="kicker">About</div>
       <h2>Making worlds feel <em>alive</em></h2>
       <p>Jamzey St. is an independent studio making environment tools for Unity: snow that piles up and takes
@@ -584,7 +654,7 @@ def index():
         designed to work with the scenes and shaders you already have. Where a demo scene uses third-party art,
         it is openly licensed and credited.</p>
     </div>
-    <div class="promises">
+    <div class="promises" data-anim="stagger">
       <div class="promise"><i>01</i><div><b>Any shader, no material changes</b><span>Effects layer onto your existing scene through render passes.</span></div></div>
       <div class="promise"><i>02</i><div><b>Playable demo scenes</b><span>Every feature has a spot in a demo you can walk around in.</span></div></div>
       <div class="promise"><i>03</i><div><b>One-click setup</b><span>Setup Wizards check your project and fix what's missing.</span></div></div>
@@ -594,12 +664,12 @@ def index():
 </section>
 
 <div class="band">
-  <div class="wrap">
+  <div class="wrap" data-anim="up">
     <div>
       <h2>Follow what's next</h2>
       <p>P_Zenos devlogs, work-in-progress builds, behind-the-scenes breakdowns and early looks at upcoming assets.</p>
     </div>
-    <div class="cta" style="display:flex;gap:12px;flex-wrap:wrap">
+    <div class="cta">
       {ext(PATREON, "Join on Patreon", "btn")}{(chr(10) + "      " + ext(NEWSLETTER, "Get launch emails", "btn btn-ghost")) if NEWSLETTER else ""}{(chr(10) + "      " + ext(DISCORD, "Join the Discord", "btn btn-ghost")) if DISCORD else ""}
       <a class="btn btn-ghost" href="mailto:{EMAIL}">Get in touch</a>
     </div>
@@ -660,7 +730,11 @@ def work():
         "Work with me · Custom Unity VFX & integrations · Jamzey St.",
         "Custom weather, surface and VFX work for Unity, built on the systems behind Frostfall, "
         "Downpour, Scorch and Carve. Fixed price, quoted up front.",
-        "work.html", image="social") + f"""<main id="main">
+        "work.html", image="social",
+        ld=jsonld(ORG, crumbs("Work with me", "work.html"),
+                  {"@type": "Service", "name": "Custom Unity VFX, weather and surface work",
+                   "serviceType": "Unity VFX development", "provider": {"@id": URL + "#org"},
+                   "url": URL + "work.html", "areaServed": "Worldwide"})) + f"""<main id="main">
 <section class="hero">
   <img class="blocks blocks-left" src="img/blocks-left.svg" alt="" width="345" height="274" decoding="async">
   <img class="blocks blocks-right" src="img/blocks-right.svg" alt="" width="566" height="562" decoding="async">
@@ -671,7 +745,7 @@ def work():
       Downpour, Scorch and Carve. If you need one of them bent to your project, or something new entirely,
       I take on a small number of custom jobs.</p>
     <div class="cta">
-      <a class="btn btn-primary" href="{enquiry}">Start a project</a>
+      <a class="btn btn-primary" href="{enquiry}">Start a project <span class="arr">→</span></a>
       <a class="btn btn-ghost" href="index.html#assets">See the assets</a>
     </div>
   </div>
@@ -681,29 +755,29 @@ def work():
 
 <section>
   <div class="wrap">
-    <div class="sec-head">
+    <div class="sec-head" data-anim="up">
       <div><div class="kicker">What I take on</div><h2>Three ways <em>to work</em></h2></div>
       <p>Every job is quoted as a fixed price against a written scope, so you know the cost and the date before
         anything starts.</p>
     </div>
-    <div class="features">{grid(tiers)}</div>
+    <div class="features" data-anim="stagger">{grid(tiers)}</div>
   </div>
 </section>
 
 <section style="padding-top:0">
   <div class="wrap">
-    <div class="sec-head"><div><div class="kicker">How it works</div><h2>Three <em>steps</em></h2></div></div>
-    <div class="features">{grid(steps)}</div>
+    <div class="sec-head" data-anim="up"><div><div class="kicker">How it works</div><h2>Three <em>steps</em></h2></div></div>
+    <div class="features" data-anim="stagger">{grid(steps)}</div>
   </div>
 </section>
 
 <section style="padding-top:0">
   <div class="wrap">
-    <div class="sec-head">
+    <div class="sec-head" data-anim="up">
       <div><div class="kicker">Before you write</div><h2>The short <em>version</em></h2></div>
       <p>The more of this your first email answers, the faster I can give you a real number.</p>
     </div>
-    <dl class="specs">{"".join(f"<div><dt>{t}</dt><dd>{d}</dd></div>" for t, d in specs)}</dl>
+    <dl class="specs" data-anim="stagger">{"".join(f"<div><dt>{t}</dt><dd>{d}</dd></div>" for t, d in specs)}</dl>
     <p style="margin-top:28px;color:var(--muted);max-width:660px;font-size:16px">
       Your project files, your art and anything specific to your game stay yours. Unless you are paying for
       exclusivity, I keep the right to generalise techniques I develop into future assets &mdash; it is written
@@ -718,14 +792,35 @@ def work():
 
 def product(a):
     others = [o for o in ASSETS if o is not a]
-    return head(f"{a['name']} · {a['sub']} · Jamzey St.", a["tag"] + " " + a["lead"][:120],
-                f"{a['slug']}.html") + f"""
-<main id="main">
+    gal = a["gallery"]
+    bigs = {round(i * len(gal) / max(len(gal) % 4, 1)) for i in range(len(gal) % 4)}   # 2x2 tiles that make the grid come out even
+    tiles = "".join(
+        f'<button class="{"big" if n in bigs else ""}" data-full="{img(f"img/{a["slug"]}/{f}.webp")}">'
+        f'<img src="{img(f"img/{a["slug"]}/{f}_thumb.webp")}"'
+        + (f' srcset="{img(f"img/{a["slug"]}/{f}_thumb.webp")} 640w, {img(f"img/{a["slug"]}/{f}.webp")} 1600w"'
+           ' sizes="(max-width: 720px) 100vw, (max-width: 960px) 33vw, 580px"' if n in bigs else "")
+        + f' alt="{escape(alt)}" loading="lazy" decoding="async" width="640" height="360">'
+          f'<span class="cap" aria-hidden="true">{escape(alt)}</span></button>'
+        for n, (f, alt) in enumerate(gal))
+    store_small = (f'<a class="btn btn-primary btn-small" href="{a["store"]}" target="_blank" rel="noopener">Get {escape(a["name"])}</a>'
+                   if a["store"] else "")
+    app = {"@type": "SoftwareApplication", "name": a["name"], "alternativeName": f"{a['name']}: {a['sub']}",
+           "description": a["tag"], "applicationCategory": "DeveloperApplication",
+           "applicationSubCategory": "Unity Asset Store package", "url": f"{URL}{a['slug']}.html",
+           "image": f"{URL}img/{a['slug']}/card.jpg", "softwareVersion": a["version"],
+           "softwareRequirements": "Unity " + dict(a["specs"]).get("Unity", "6"),
+           "publisher": {"@id": URL + "#org"}, "author": {"@id": URL + "#org"}}
+    if a["store"]:
+        app["installUrl"] = a["store"]
+    return head(f"{a['name']} · {a['sub']} · Jamzey St.", clip(a["tag"] + " " + a["lead"]),
+                f"{a['slug']}.html", ld=jsonld(ORG, app, crumbs(a["name"], f"{a['slug']}.html")),
+                videos=any(not v[0].endswith(".mp4") for v in a["videos"])) + f"""
+<main id="main"{accent(a)}>
 <section class="p-hero">
   <div class="wrap">
     <div>
       <a class="crumb" href="index.html#assets">← All assets</a>
-      {chips(a)}
+      <div class="chips">{chips(a)[len('<div class="chips">'):-len("</div>")]}<span class="chip ver">v{escape(a["version"])}</span></div>
       <h1 style="margin-top:16px">{a['name']}</h1>
       <p class="sub">{escape(a['sub'])}</p>
       <p class="lead">{escape(a['lead'])}</p>
@@ -735,51 +830,62 @@ def product(a):
         <a class="btn btn-ghost" href="#video">Watch the trailer</a>
       </div>
     </div>
-    <div class="shot"><img src="{img(f"img/{a['slug']}/{a.get('hero', a['gallery'][0][0])}.webp")}" alt="{escape(a['name'] + ' – ' + a['sub'])}" width="1600" height="900" fetchpriority="high" decoding="async"></div>
+    <div class="shot tilt"><img src="{img(f"img/{a['slug']}/{a.get('hero', a['gallery'][0][0])}.webp")}" alt="{escape(a['name'] + ' – ' + a['sub'])}" width="1600" height="900" fetchpriority="high" decoding="async"></div>
   </div>
 </section>
 
+<nav class="p-nav" aria-label="On this page">
+  <div class="wrap">
+    <b>{escape(a['name'])}</b>
+    <a href="#video">Video</a><a href="#features">Features</a><a href="#gallery">Gallery</a><a href="#specs">Requirements</a>
+    {store_small}
+  </div>
+</nav>
+
 <section id="video" class="dark">
   <div class="wrap">
-    <div class="sec-head"><div><div class="kicker">Video</div><h2>{a['name']} <em>in motion</em></h2></div></div>
-    <div class="videos{' one' if len(a['videos']) == 1 else ''}">
+    <div class="sec-head" data-anim="up"><div><div class="kicker">Video</div><h2>{a['name']} <em>in motion</em></h2></div></div>
+    <div class="videos{' one' if len(a['videos']) == 1 else ''}" data-anim="stagger">
 {"".join(video(*v) for v in a['videos'])}
     </div>
   </div>
 </section>
 
-<section>
+<section id="features">
   <div class="wrap">
-    <div class="sec-head"><div><div class="kicker">Features</div><h2>What's <em>inside</em></h2></div></div>
-    <div class="features">
+    <div class="sec-head" data-anim="up"><div><div class="kicker">Features</div><h2>What's <em>inside</em></h2></div></div>
+    <div class="features" data-anim="stagger">
 {"".join(f'<div class="feature{" wide" if i == 0 and "new" in a else ""}"><h3>{escape(t)}</h3><ul>{"".join(f"<li>{escape(x)}</li>" for x in items)}</ul></div>' for i, (t, items) in enumerate(([a["new"]] if "new" in a else []) + a['features']))}
     </div>
   </div>
 </section>
 
-<section style="padding-top:0">
+<section id="gallery" style="padding-top:0">
   <div class="wrap">
-    <div class="sec-head"><div><div class="kicker">Gallery</div><h2>Screenshots</h2></div><p>Click any shot to view it full size.</p></div>
-    <div class="gallery">
-{"".join(f'<button data-full="{img(f'img/{a["slug"]}/{f}.webp')}"><img src="{img(f'img/{a["slug"]}/{f}_thumb.webp')}" alt="{escape(alt)}" loading="lazy" decoding="async" width="640" height="360"></button>' for f, alt in a['gallery'])}
+    <div class="sec-head" data-anim="up"><div><div class="kicker">Gallery</div><h2>Screenshots</h2></div><p>Click any shot to view it full size. Use the arrow keys, or swipe, to move between them.</p></div>
+    <div class="gallery" data-anim="stagger">
+{tiles}
+    </div>
+  </div>
+</section>
+
+<section id="specs" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head" data-anim="up"><div><div class="kicker">Technical details</div><h2>Requirements</h2></div></div>
+    <dl class="specs" data-anim="stagger">
+{"".join(f'<div><dt>{escape(k)}</dt><dd>{escape(v)}</dd></div>' for k, v in a['specs'])}
+    </dl>
+    <div class="p-cta" data-anim="up">
+      <div><h3>{escape(a['name'])}</h3><p>{escape(a['tag'])}</p></div>
+      <div class="row">{store_button(a, f"View {a['name']} on the Asset Store")}{ext(a["demo"], "Try the free demo", "btn btn-ghost") if a.get("demo") else ""}</div>
     </div>
   </div>
 </section>
 
 <section style="padding-top:0">
   <div class="wrap">
-    <div class="sec-head"><div><div class="kicker">Technical details</div><h2>Requirements</h2></div></div>
-    <dl class="specs">
-{"".join(f'<div><dt>{escape(k)}</dt><dd>{escape(v)}</dd></div>' for k, v in a['specs'])}
-    </dl>
-    <div style="margin-top:36px">{store_button(a, f"View {a['name']} on the Asset Store")}</div>
-  </div>
-</section>
-
-<section style="padding-top:0">
-  <div class="wrap">
-    <div class="sec-head"><div><div class="kicker">More from Jamzey St.</div><h2>Other assets</h2></div></div>
-    <div class="cards{' two' if len(others) % 3 else ''}">
+    <div class="sec-head" data-anim="up"><div><div class="kicker">More from Jamzey St.</div><h2>Other assets</h2></div></div>
+    <div class="cards{' two' if len(others) % 3 else ''}" data-anim="stagger">
 {"".join(card(o) for o in others)}
     </div>
   </div>
@@ -788,6 +894,7 @@ def product(a):
 <dialog class="lightbox">
   <img alt="">
   <p></p>
+  <span class="lb-count" aria-live="polite"></span>
   <button class="lb-btn lb-prev" aria-label="Previous">‹</button>
   <button class="lb-btn lb-next" aria-label="Next">›</button>
   <button class="lb-btn lb-close" aria-label="Close">✕</button>
@@ -853,6 +960,8 @@ def zenos():
 <meta property="og:description" content="{escape(desc)}">
 <meta property="og:type" content="website">
 <meta property="og:url" content="{URL}pzenos.html">
+<meta property="og:site_name" content="Jamzey St.">
+<link rel="canonical" href="{URL}pzenos.html">
 <meta property="og:image" content="{URL}img/pzenos/card.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#03141A">
@@ -981,9 +1090,36 @@ def zenos():
 def write(name, html):
     open(os.path.join(SITE, name), "w", encoding="utf-8", newline="\n").write(html)
 
+def not_found():
+    """GitHub Pages serves 404.html for any missing address, at any depth, so every link starts from the root."""
+    page = head("Page not found · Jamzey St.", "This page doesn't exist. Find Jamzey St.'s Unity assets here.",
+                "404.html", robots="noindex") + f"""<main id="main">
+<section class="hero">
+  <div class="wrap">
+    <span class="eyebrow">404</span>
+    <h1>Lost in the <em>snow</em></h1>
+    <p class="lead">This page doesn't exist, or it has moved. Everything else is one click away.</p>
+    <div class="cta">
+      <a class="btn btn-primary" href="index.html">Back to the homepage <span class="arr">→</span></a>
+      <a class="btn btn-ghost" href="index.html#assets">See the assets</a>
+    </div>
+  </div>
+</section>
+</main>
+""" + FOOT
+    return page.replace("<head>\n", '<head>\n<base href="/">\n', 1)
+
+def sitemap():
+    pages = [""] + [f"{a['slug']}.html" for a in ASSETS] + ["work.html", "pzenos.html"]
+    return ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+            "".join(f"  <url><loc>{URL}{p}</loc></url>\n" for p in pages) + "</urlset>\n")
+
 write("index.html", index())
 for a in ASSETS:
     write(f"{a['slug']}.html", product(a))
 write("pzenos.html", zenos())
 write("work.html", work())
-print("built", 3 + len(ASSETS), "pages")
+write("404.html", not_found())
+write("sitemap.xml", sitemap())
+write("robots.txt", f"User-agent: *\nAllow: /\n\nSitemap: {URL}sitemap.xml\n")
+print("built", 4 + len(ASSETS), "pages, sitemap.xml and robots.txt")
