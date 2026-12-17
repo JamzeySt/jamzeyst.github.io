@@ -34,7 +34,7 @@ GOATCOUNTER = ""   # GoatCounter site code, e.g. "jamzey" for jamzey.goatcounter
 # Visitors can switch it off with the snowflake button. Set False after the holidays and rebuild.
 SNOW = True
 # The pill above the homepage headline: (label, text, link). Set to None to hide it.
-NEWS = ("New", "Scorch 2.0: a night demo, a new char and 24 fixes", "scorch.html")
+NEWS = ("New", "FrostFall 2.0: eight winter weathers, tyre tracks and snow paint", "frostfall.html")
 # Each asset's accent colour, used for card glows, feature markers and its page's hero light.
 ACCENT = {"frostfall": "#7DB9E8", "downpour": "#3FA7B5", "carve": "#B8925A", "scorch": "#E25E22",
           "editor-customizer": "#8B6CF0"}
@@ -48,46 +48,70 @@ FIND_ME = [(STORE, "Unity Asset Store"), (FAB, "Fab"), (ITCH, "itch.io"), (ARTST
 
 ASSETS = [
     dict(
-        slug="frostfall", name="Frostfall", sub="Deformable Snow for HDRP",
-        store="https://assetstore.unity.com/packages/package/412814", version="1.1.0", demo="https://jamzey.itch.io/frostfall", hero="thumbnail",
-        pipelines=["HDRP"],
-        tag="Snow that piles up, takes footprints and covers every object.",
-        lead="Open-world snow for the High Definition Render Pipeline. Characters leave boot prints, vehicles carve "
-             "trenches with pushed-up berms, and every rock, roof and crate collects snow automatically, with no "
-             "material changes, while the ground under roofs and trees stays bare.",
-        videos=[("mgwcO4EGvC0", "Frostfall trailer", "Footprints, snow on any object & weather"),
-                ("962PG-I17fs", "Frostfall 1.1 update", "Blizzards, lens frost & snow audio")],
+        slug="frostfall", name="FrostFall", sub="Snow and Weather System for HDRP & URP",
+        store="https://assetstore.unity.com/packages/package/412814", version="2.0.0a", demo="https://jamzey.itch.io/frostfall", hero="thumbnail",
+        demo_label="Free demo (old build, HDRP only, not 2.0)",
+        pipelines=["HDRP", "URP"],
+        tag="Deep snow that takes footprints and tyre tracks, and eight winter weathers from blizzard to ice storm.",
+        lead="Deep snow that takes footprints and tyre tracks, snow on your objects with no material edits, roofs that "
+             "keep it out, and eight winter weathers from blizzard to ice storm, in HDRP and URP. FrostFall 2.0 grows "
+             "deformable snow into a full winter weather system.",
+        videos=[("CoT4LV2j8Bk", "FrostFall 2.0 trailer", "Deep snow, tyre tracks & eight winter weathers"),
+                ("962PG-I17fs", "FrostFall 1.1 update", "Blizzards, lens frost & snow audio")],
+        new=("New in 2.0", ["Eight winter weathers with a Forecast: Clear Cold, Light Snow, Heavy Snow, Blizzard, Sleet, "
+                            "Ice Storm, Hoar Frost and Thaw",
+                            "Freezing rain and ice glaze, icicles that grow and melt, hoar frost and thaw puddles",
+                            "Snow on fir needles and leaf cards, snowfall that stops at roofs, and wind-blown shelter edges",
+                            "Tyre tread marks, vehicle tracks and tracks from anything that moves",
+                            "Snow paint (clear, restore, pile, flatten) and snow on Unity terrains",
+                            "Snow and frost that ride along on moving objects, and a frosted lens",
+                            "New original snow and ground textures, sun-aimed glints and a faster GPU frame",
+                            "Make Scene Snowy in 3 steps, one panel with search, one Quality switch, one Weather Speed, "
+                            "Snow Color and Trail Color",
+                            "Cabin in the Firs, a new demo with first-person walking, day, dusk and night, and a drivable winter map",
+                            "Scenes from FrostFall 1.0: step 1 of Make Scene Snowy moves their setup into the Snow System"]),
         features=[
-            ("Deformable snow ground", ["Tessellated, subsurface-scattered snow with real displacement and shadows",
-                                         "GPU deformation simulated by compute shaders, no gaps at speed",
-                                         "Berms around every track, compacted floors, trample-to-slush reveal"]),
-            ("Snow on any shader", ["One HDRP Custom Pass adds lit snow to every opaque object",
-                                    "No material changes: HDRP/Lit, Shader Graph and third-party shaders",
-                                    "Sky occlusion keeps roofs, bridges and tree canopies sheltered"]),
-            ("Weather & presets", ["Snowfall accumulation, thaw, wetness and track refill",
-                                   "Blizzards, wind-driven snow and lens frost (1.1)",
-                                   "5 presets, swappable at runtime"]),
-            ("Characters & vehicles", ["One-click footprints for any humanoid, fitted from the rig",
-                                       "WheelCollider ruts, hooves, debris and ragdoll contact",
-                                       "Contact events plus particle and audio hooks"]),
-            ("Workflow", ["Setup Wizard that checks and fixes your project in one click",
-                          "Snow Cover material converts HDRP/Lit in place",
-                          "Live track preview and red/green debug gizmos"]),
-            ("Ships with", ["Playable showcase demo with a weather panel, plus a minimal demo",
-                            "Clean C# API, assembly definitions and PDF documentation",
-                            "All textures, meshes and shaders are original"]),
+            ("Deep snow that takes tracks", ["Tessellated snow ground with real depth: footprints, trenches with pushed-up rims and trampled paths",
+                                              "Footprints show compacted crumbs and broken crust in their floors, not smears",
+                                              "Characters, Character Controllers, crates, balls and ragdolls leave tracks on their own, with no setup",
+                                              "Tyres cut real ruts and print their tread; crawler tracks press their grousers"]),
+            ("Snow on everything", ["Snow settles on the opaque Lit objects in your scene, with no material edits",
+                                    "Roofs, bridges and tree canopies keep the ground under them bare, with no colliders needed",
+                                    "Fir needles and leaf cards carry snow on top and stay green underneath",
+                                    "Snow and frost stay on moving objects; vehicles and characters shake their snow off"]),
+            ("Eight winter weathers", ["Clear Cold, Light Snow, Heavy Snow, Blizzard, Sleet, Ice Storm, Hoar Frost and Thaw blend into each other",
+                                       "Blizzards with wind-driven snowfall, ground drift, whiteout and drifts on the windward side",
+                                       "Freezing rain glazes the snow into glossy ice; icicles grow and melt; hoar frost grows on every object",
+                                       "Thaw meltwater pools on flat ground, and the camera lens frosts over in the cold"]),
+            ("Paint it, shape it", ["Paint paths, cleared yards and shovelled banks straight in the Scene view",
+                                    "Snow on Unity terrains: your layers, painting and holes stay",
+                                    "Long snowfalls pile fresh snow up, so tracks sink deeper, and it settles again after the storm",
+                                    "One Snow Color and one Trail Color tint the whole scene"]),
+            ("Easy to set up", ["Make Scene Snowy: three steps, each one click and each undoable",
+                                "One panel with a tile and switch per feature, a search box and one Quality switch",
+                                "Turn your own HDRP Lit materials into snow materials in one step, textures kept",
+                                "Own Downpour too? FrostFall's freezing rain and sleet drive its rain, with nothing to set up"]),
+            ("Ships with", ["Cabin in the Firs: a first-person winter clearing with all eight weathers, day, dusk and a moonlit night",
+                            "Drive the demo SUV over 1.76 km of ploughed forest roads to see the ruts and tyre marks it leaves (the SUV is part of the demo)",
+                            "A minimal demo with snowy Unity terrain hills",
+                            "Full C# source with assembly definitions, a weather API and a PDF manual"]),
         ],
-        gallery=[("01_hero", "Frostfall hero scene in late-afternoon light"), ("02_golden_trail", "Deep boot prints at sunset"),
-                 ("03_footprints", "Boot prints with compacted floors and soft berms"),
-                 ("03_overlay_before_after", "Snow overlay before and after"),
-                 ("04_trench_dusk", "Rolling objects carve continuous trenches"), ("05_aerial_midday", "Aerial view of tracks and trenches"),
-                 ("06_rocks_windy", "Wind-driven snow on plain HDRP/Lit rocks"), ("07_shelter_bluehour", "Shelter at blue hour with bare ground under the roof"),
-                 ("08_night_moonlit", "Moonlit footprints at night"), ("09_blizzard_trail", "Blizzard with ground drift and whiteout"),
-                 ("04_trench", "Vehicle trench with berms"), ("05_shelter", "Sheltered ground under roofs"),
-                 ("06_calm_to_blizzard", "Calm to blizzard"), ("10_wind_driven_snow", "Wind-driven snow"), ("14_presets", "Snow presets")],
-        specs=[("Unity", "6.0 LTS or newer"), ("Render pipeline", "HDRP 17.0+"),
-               ("Graphics APIs", "DX11, DX12, Vulkan, Metal"), ("Version", "1.1.0"),
-               ("Demo scenes", "Showcase + minimal"), ("Content", "100% original")],
+        gallery=[("cover", "FrostFall 2.0 cover: a log cabin among snowy firs, with tracks in the snow", "whole"),
+                 ("15_winter_drive_demo", "Drive the winter demo: a red SUV leaving ruts in deep snow"),
+                 ("02_eight_weathers", "Eight winter weathers: Clear Cold, Blizzard, Ice Storm and Hoar Frost on one cabin"),
+                 ("08_snow_on_firs", "Snow on fir needles, green underneath"),
+                 ("09_ice_storms", "Ice storms and icicles hanging from the eaves"),
+                 ("10_tyre_marks", "Real tyre marks printed into packed snow"),
+                 ("07_day_dusk_night", "The Cabin demo by day, at dusk and at night"),
+                 ("11_tracks_from_anything", "Everything that moves leaves tracks"),
+                 ("13_snow_paint", "Paint snow away or pile it up in the Scene view"),
+                 ("14_unity_terrains", "Snow on a Unity terrain"),
+                 ("06_blizzards", "Blizzards: wind-driven snowfall, streaming ground snow and whiteout"),
+                 ("03_deep_snow", "Deep, deformable snow: footprints, trenches and trampled paths")],
+        specs=[("Unity", "6.0 or newer"), ("Render pipelines", "HDRP & URP"),
+               ("Graphics APIs", "DirectX 11 / 12, Windows"), ("Version", "2.0.0a"),
+               ("Demo scenes", "Cabin in the Firs + Minimal"),
+               ("Content", "Original; Cabin demo uses CC0 props (Poly Haven) & SUV (Jermesa Studio)")],
     ),
     dict(
         slug="downpour", name="Downpour", sub="Rain & Wet Surfaces for HDRP & URP",
@@ -575,7 +599,7 @@ def index():
     <span class="eyebrow">Jamzey St.</span>
     <h1>Weather, surfaces <em>&amp;</em> VFX</h1>
     <p class="lead">Drop-in environment tools for Unity. Snow that takes footprints, rain that soaks every surface,
-      fire that spreads and chars, and relief with real depth, all working on any shader with no material changes.</p>
+      fire that spreads and chars, and relief with real depth, all dropping into your existing scenes.</p>
     <div class="cta">
       <a class="btn btn-primary" href="#assets">Browse assets <span class="arr">→</span></a>
       <a class="btn btn-ghost" href="#videos">Watch the trailers</a>
@@ -655,7 +679,7 @@ def index():
         it is openly licensed and credited.</p>
     </div>
     <div class="promises" data-anim="stagger">
-      <div class="promise"><i>01</i><div><b>Any shader, no material changes</b><span>Effects layer onto your existing scene through render passes.</span></div></div>
+      <div class="promise"><i>01</i><div><b>Drop into your scene</b><span>Effects layer onto your existing scene through render passes.</span></div></div>
       <div class="promise"><i>02</i><div><b>Playable demo scenes</b><span>Every feature has a spot in a demo you can walk around in.</span></div></div>
       <div class="promise"><i>03</i><div><b>One-click setup</b><span>Setup Wizards check your project and fix what's missing.</span></div></div>
       <div class="promise"><i>04</i><div><b>Documented & supported</b><span>PDF manuals, a clean C# API, and every message gets read.</span></div></div>
@@ -728,7 +752,7 @@ def work():
 
     return head(
         "Work with me · Custom Unity VFX & integrations · Jamzey St.",
-        "Custom weather, surface and VFX work for Unity, built on the systems behind Frostfall, "
+        "Custom weather, surface and VFX work for Unity, built on the systems behind FrostFall, "
         "Downpour, Scorch and Carve. Fixed price, quoted up front.",
         "work.html", image="social",
         ld=jsonld(ORG, crumbs("Work with me", "work.html"),
@@ -741,7 +765,7 @@ def work():
   <div class="wrap">
     <span class="eyebrow">Custom work</span>
     <h1>Work <em>with me</em></h1>
-    <p class="lead">I build weather, surface and VFX systems for Unity &mdash; the same tech behind Frostfall,
+    <p class="lead">I build weather, surface and VFX systems for Unity &mdash; the same tech behind FrostFall,
       Downpour, Scorch and Carve. If you need one of them bent to your project, or something new entirely,
       I take on a small number of custom jobs.</p>
     <div class="cta">
@@ -795,13 +819,13 @@ def product(a):
     gal = a["gallery"]
     bigs = {round(i * len(gal) / max(len(gal) % 4, 1)) for i in range(len(gal) % 4)}   # 2x2 tiles that make the grid come out even
     tiles = "".join(
-        f'<button class="{"big" if n in bigs else ""}" data-full="{img(f"img/{a["slug"]}/{f}.webp")}">'
+        f'<button class="{"big" if n in bigs else ""}{" whole" if opt else ""}" data-full="{img(f"img/{a["slug"]}/{f}.webp")}">'
         f'<img src="{img(f"img/{a["slug"]}/{f}_thumb.webp")}"'
         + (f' srcset="{img(f"img/{a["slug"]}/{f}_thumb.webp")} 640w, {img(f"img/{a["slug"]}/{f}.webp")} 1600w"'
            ' sizes="(max-width: 720px) 100vw, (max-width: 960px) 33vw, 580px"' if n in bigs else "")
         + f' alt="{escape(alt)}" loading="lazy" decoding="async" width="640" height="360">'
           f'<span class="cap" aria-hidden="true">{escape(alt)}</span></button>'
-        for n, (f, alt) in enumerate(gal))
+        for n, (f, alt, *opt) in enumerate(gal))
     store_small = (f'<a class="btn btn-primary btn-small" href="{a["store"]}" target="_blank" rel="noopener">Get {escape(a["name"])}</a>'
                    if a["store"] else "")
     app = {"@type": "SoftwareApplication", "name": a["name"], "alternativeName": f"{a['name']}: {a['sub']}",
@@ -826,7 +850,7 @@ def product(a):
       <p class="lead">{escape(a['lead'])}</p>
       <div class="cta">
         {store_button(a, "Get it on the Asset Store")}
-        {ext(a["demo"], "Try the free demo", "btn btn-ghost") if a.get("demo") else ""}
+        {ext(a["demo"], a.get("demo_label", "Try the free demo"), "btn btn-ghost") if a.get("demo") else ""}
         <a class="btn btn-ghost" href="#video">Watch the trailer</a>
       </div>
     </div>
@@ -877,7 +901,7 @@ def product(a):
     </dl>
     <div class="p-cta" data-anim="up">
       <div><h3>{escape(a['name'])}</h3><p>{escape(a['tag'])}</p></div>
-      <div class="row">{store_button(a, f"View {a['name']} on the Asset Store")}{ext(a["demo"], "Try the free demo", "btn btn-ghost") if a.get("demo") else ""}</div>
+      <div class="row">{store_button(a, f"View {a['name']} on the Asset Store")}{ext(a["demo"], a.get("demo_label", "Try the free demo"), "btn btn-ghost") if a.get("demo") else ""}</div>
     </div>
   </div>
 </section>
