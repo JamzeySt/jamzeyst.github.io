@@ -37,7 +37,7 @@ SNOW = True
 NEWS = ("New", "FrostFall 2.0: eight winter weathers, tyre tracks and snow paint", "frostfall.html")
 # Each asset's accent colour, used for card glows, feature markers and its page's hero light.
 ACCENT = {"frostfall": "#7DB9E8", "downpour": "#3FA7B5", "carve": "#B8925A", "scorch": "#E25E22",
-          "editor-customizer": "#8B6CF0", "daybreak": "#E9A23B"}
+          "editor-customizer": "#8B6CF0", "daybreak": "#E36F86"}
 
 def ext(href, text, cls=""):
     c = f' class="{cls}"' if cls else ""
@@ -337,7 +337,7 @@ ASSETS = [
     dict(
         # social = the link-preview image (img/daybreak/social.jpg). The trailer was made for 1.0, so its caption says so.
         slug="daybreak", name="Daybreak", sub="Procedural Stylized Sky & Day/Night Cycle for URP & Built-in",
-        store="https://assetstore.unity.com/packages/slug/426776", version="1.5b", hero="01_hero", social="social",
+        store="https://assetstore.unity.com/packages/slug/426776", version="1.5b", hero="card", social="social",
         pipelines=["Built-in", "URP"], chipset=("Built-in", "URP", "HDRP"),
         tag="A stylised procedural sky with a full day/night cycle: four art styles, 11 blending presets, weather "
             "states, volumetric clouds, aurora, sun and moon lighting and gameplay events.",
