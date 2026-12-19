@@ -179,11 +179,14 @@ if (lb) {
 
   reel.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") hover = true; });
   reel.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") hover = false; });
-  // keyboard: bring the focused asset to the middle and hold still while it has focus
+  // keyboard: bring the focused asset to the middle and hold still while it has focus.
+  // A mouse press or tap also focuses the link; moving it then would pull the card out from
+  // under the pointer and the browser would drop the click, so only Tab focus re-centres.
+  const keyFocus = el => { try { return el.matches(":focus-visible"); } catch (err) { return true; } };
   reel.addEventListener("focusin", e => {
     hover = true;
     const it = e.target.closest(".reel-item");
-    if (it) { x = reel.clientWidth / 2 - (it.offsetLeft + it.offsetWidth / 2); v = 0; place(); }
+    if (it && !held && keyFocus(e.target)) { x = reel.clientWidth / 2 - (it.offsetLeft + it.offsetWidth / 2); v = 0; place(); }
   });
   reel.addEventListener("focusout", () => { hover = false; });
   reel.addEventListener("scroll", () => { reel.scrollLeft = 0; });   // focus must not scroll the clipped box
