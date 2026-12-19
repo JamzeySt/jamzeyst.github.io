@@ -37,7 +37,7 @@ SNOW = True
 NEWS = ("New", "FrostFall 2.0: eight winter weathers, tyre tracks and snow paint", "frostfall.html")
 # Each asset's accent colour, used for card glows, feature markers and its page's hero light.
 ACCENT = {"frostfall": "#7DB9E8", "downpour": "#3FA7B5", "carve": "#B8925A", "scorch": "#E25E22",
-          "editor-customizer": "#8B6CF0"}
+          "editor-customizer": "#8B6CF0", "daybreak": "#E9A23B"}
 
 def ext(href, text, cls=""):
     c = f' class="{cls}"' if cls else ""
@@ -334,6 +334,78 @@ ASSETS = [
                ("Runs in", "Editor only, nothing added to builds"), ("Version", "1.1.1"),
                ("Demo", "Guided tour scene"), ("Manual", "27-page PDF")],
     ),
+    dict(
+        # social = the link-preview image (img/daybreak/social.jpg). The trailer was made for 1.0, so its caption says so.
+        slug="daybreak", name="Daybreak", sub="Procedural Stylized Sky & Day/Night Cycle for URP & Built-in",
+        store="https://assetstore.unity.com/packages/slug/426776", version="1.5b", hero="01_hero", social="social",
+        pipelines=["Built-in", "URP"], chipset=("Built-in", "URP", "HDRP"),
+        tag="A stylised procedural sky with a full day/night cycle: four art styles, 11 blending presets, weather "
+            "states, volumetric clouds, aurora, sun and moon lighting and gameplay events.",
+        lead="A stylised sky and a full day/night cycle in one click. One component moves the sun and moon, colours "
+             "the sky from a preset and re-lights your scene: sun and moon light, ambient light and fog all follow "
+             "the clock. The sky is fully procedural, with no texture assets, and the same material works in URP "
+             "and the Built-in pipeline.",
+        videos=[("4W8pQzxueOw", "Daybreak trailer", "Shown in version 1.0: art styles, day/night cycle and presets")],
+        new=("New in 1.5b", ["Weather states: Clear, Cloudy, Fog, Drizzle, Rain and Storm, or your own, with timed "
+                             "transitions and random weather",
+                             "Volumetric clouds with depth and self-shadowing, using the same cloud settings as the 2D layer",
+                             "Night sky: an animated aurora, shooting stars, and star amount and on/off",
+                             "Look overrides: tint and scale any preset's sky, clouds, lights and fog at runtime",
+                             "3 new presets: Warm Dusk, Autumn and Rainy Afternoon (11 in total)",
+                             "Sun and moon size, and Full, Half or Quarter resolution for a pixel-art look",
+                             "21–34% less GPU time for the sky than version 1.0.0 (High quality, 2D clouds, sky "
+                             "filling a 1080p screen, RTX 2060)"]),
+        features=[
+            ("Four looks, one sky", ["Soft, Cel, Retro and Low-Poly from one dropdown, switchable at runtime",
+                                     "A fully procedural sky: no texture assets",
+                                     "Sun disk and halo, a moon with eight phases and craters, twinkling stars and "
+                                     "drifting clouds lit by the sun or moon"]),
+            ("A real day/night cycle", ["The sun and moon drive your lights: colour, intensity and direction",
+                                        "Ambient light and fog follow the sky, so distant objects melt into the horizon",
+                                        "An optional reflection probe that renders only the sky, so water reflects the current sky",
+                                        "Scrub the day on a 24-hour time bar in the live inspector"]),
+            ("Weather states", ["Six ready states: Clear, Cloudy, Fog, Drizzle, Rain and Storm; edit them or add your own",
+                                "Weather changes the sky, clouds, light and fog",
+                                "A 0–1 precipitation value to drive your own rain or snow effects (no particles included)"]),
+            ("Presets, looks & clouds", ["11 presets that blend smoothly into each other at runtime; make your own",
+                                         "Look overrides tint and scale any preset, without making a new one",
+                                         "2D or volumetric clouds; every preset and weather state works with either",
+                                         "Override the clouds per scene, or blend them from code"]),
+            ("Night sky", ["An animated aurora with your own colours, height, direction and speed",
+                           "Shooting stars: rate, brightness, length and colour",
+                           "Moon phases, star amount, and sun and moon size"]),
+            ("Built for gameplay", ["Day length in minutes, time scale, or the device's real clock",
+                                    "Sunrise, sunset and hourly events to switch lamps, NPC routines or music",
+                                    "Save and restore the time in one call; jump to any time of day"]),
+            ("Easy to set up", ["Setup Wizard: pick a style and a preset, click once",
+                                "A mobile shader tier, picked automatically on phones and tablets",
+                                "Aurora, shooting stars and volumetric clouds cost nothing until you turn them on",
+                                "Showcase (desktop and mobile) and Minimal demo scenes, a PDF manual and a C# API"]),
+        ],
+        gallery=[("cover", "Daybreak cover: a low-poly island under a dusk sky", "whole"),
+                 ("01_hero", "A stylised sky with a full day/night cycle"),
+                 ("03_art_styles", "Four art styles from one dropdown: Soft, Cel, Retro and Low-Poly"),
+                 ("13_weather_states", "Weather states with timed transitions"),
+                 ("14_volumetric_clouds", "Volumetric clouds with depth and shading"),
+                 ("15_aurora", "An animated aurora at night"),
+                 ("02_day_cycle", "Sun, moon, light, ambient and fog follow the clock"),
+                 ("05_presets", "11 sky presets that blend at runtime"),
+                 ("17_look_overrides", "Look overrides: one preset, any mood"),
+                 ("18_new_presets", "Three new presets: Warm Dusk, Rainy Afternoon and Autumn"),
+                 ("16_shooting_stars", "Shooting stars"),
+                 ("06_night", "Moon phases, stars and moonlight"),
+                 ("19_sun_moon_size", "Sun and moon size, with a pixel-art look"),
+                 ("07_events", "Sunrise, sunset and hourly events for gameplay"),
+                 ("08_clouds", "Clouds you can override or blend from code"),
+                 ("09_lowpoly", "Low-Poly: flat facets and a hexagon sun"),
+                 ("04_inspector", "Tune it live: the scene updates as you edit"),
+                 ("11_setup_wizard", "Set up in one click with the Setup Wizard"),
+                 ("10_mobile", "Mobile-ready: a lighter shader, picked automatically"),
+                 ("12_builtin", "Works in the Built-in pipeline too, same material")],
+        specs=[("Unity", "6.0 LTS or newer"), ("Render pipelines", "URP 17.0+ & Built-in"),
+               ("Version", "1.5b"), ("Demo scenes", "Showcase (desktop + mobile) & Minimal"),
+               ("Manual", "23-page PDF"), ("Content", "Original and procedural, no third-party content")],
+    ),
 ]
 
 UPCOMING = [
@@ -579,7 +651,7 @@ def reel():
 
 def index():
     # One video per asset on the homepage (its main trailer); updates stay on the product pages.
-    vids = [a["videos"][0] for a in sorted(ASSETS, key=lambda a: bool(a["store"]))]
+    vids = [a["videos"][0] for a in sorted(ASSETS, key=lambda a: bool(a["store"])) if a["videos"]]
     live = sum(1 for a in ASSETS if a["store"])
     return head("Jamzey St. · Weather, surfaces & VFX for Unity",
                 "Drop-in environment tools for Unity: deformable snow, rain and wet surfaces, spreading fire, and "
@@ -836,8 +908,11 @@ def product(a):
            "publisher": {"@id": URL + "#org"}, "author": {"@id": URL + "#org"}}
     if a["store"]:
         app["installUrl"] = a["store"]
+    if a.get("social"):
+        app["image"] = f"{URL}img/{a['slug']}/{a['social']}.jpg"
+    vids = a["videos"]
     return head(f"{a['name']} · {a['sub']} · Jamzey St.", clip(a["tag"] + " " + a["lead"]),
-                f"{a['slug']}.html", ld=jsonld(ORG, app, crumbs(a["name"], f"{a['slug']}.html")),
+                f"{a['slug']}.html", image=f"{a['slug']}/{a['social']}" if a.get("social") else "", ld=jsonld(ORG, app, crumbs(a["name"], f"{a['slug']}.html")),
                 videos=any(not v[0].endswith(".mp4") for v in a["videos"])) + f"""
 <main id="main"{accent(a)}>
 <section class="p-hero">
@@ -851,7 +926,7 @@ def product(a):
       <div class="cta">
         {store_button(a, "Get it on the Asset Store")}
         {ext(a["demo"], a.get("demo_label", "Try the free demo"), "btn btn-ghost") if a.get("demo") else ""}
-        <a class="btn btn-ghost" href="#video">Watch the trailer</a>
+        {'<a class="btn btn-ghost" href="#video">Watch the trailer</a>' if vids else ""}
       </div>
     </div>
     <div class="shot tilt"><img src="{img(f"img/{a['slug']}/{a.get('hero', a['gallery'][0][0])}.webp")}" alt="{escape(a['name'] + ' – ' + a['sub'])}" width="1600" height="900" fetchpriority="high" decoding="async"></div>
@@ -861,20 +936,20 @@ def product(a):
 <nav class="p-nav" aria-label="On this page">
   <div class="wrap">
     <b>{escape(a['name'])}</b>
-    <a href="#video">Video</a><a href="#features">Features</a><a href="#gallery">Gallery</a><a href="#specs">Requirements</a>
+    {'<a href="#video">Video</a>' if vids else ""}<a href="#features">Features</a><a href="#gallery">Gallery</a><a href="#specs">Requirements</a>
     {store_small}
   </div>
 </nav>
 
-<section id="video" class="dark">
+{f"""<section id="video" class="dark">
   <div class="wrap">
     <div class="sec-head" data-anim="up"><div><div class="kicker">Video</div><h2>{a['name']} <em>in motion</em></h2></div></div>
-    <div class="videos{' one' if len(a['videos']) == 1 else ''}" data-anim="stagger">
-{"".join(video(*v) for v in a['videos'])}
+    <div class="videos{' one' if len(vids) == 1 else ''}" data-anim="stagger">
+{"".join(video(*v) for v in vids)}
     </div>
   </div>
 </section>
-
+""" if vids else ""}
 <section id="features">
   <div class="wrap">
     <div class="sec-head" data-anim="up"><div><div class="kicker">Features</div><h2>What's <em>inside</em></h2></div></div>
