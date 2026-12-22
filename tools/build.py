@@ -39,6 +39,10 @@ NEWS = ("New", "Crimson: blood that splashes, runs, pools, dries and washes off"
 ACCENT = {"frostfall": "#7DB9E8", "downpour": "#3FA7B5", "carve": "#B8925A", "scorch": "#E25E22",
           "editor-customizer": "#8B6CF0", "daybreak": "#E36F86", "crimson": "#B3202C"}
 
+# Every asset here has its manual at docs/<slug>.pdf (manual version, pages). Store pages link to these addresses: keep them.
+DOCS = {"frostfall": ("2.0.0", 21), "downpour": ("2.0.0", 41), "carve": ("1.1.0", 36), "scorch": ("2.0.0", 22),
+        "editor-customizer": ("2.0.0", 30), "daybreak": ("1.5b", 23), "crimson": ("1.0.0", 20)}
+
 def ext(href, text, cls=""):
     c = f' class="{cls}"' if cls else ""
     return f'<a{c} href="{href}" target="_blank" rel="noopener">{text}</a>'
@@ -608,6 +612,7 @@ def head(title, desc, path="", image="", ld="", videos=False, robots=""):
       <a href="index.html#assets">Assets</a>
       <a href="index.html#videos">Videos</a>
       <a href="index.html#about">About</a>
+      <a href="documentation.html">Docs</a>
       <a href="work.html">Work with me</a>
       <a class="nav-pz" href="pzenos.html" data-zenos>P_Zenos</a>
       {ext(PATREON, "Patreon")}{(chr(10) + "      " + ext(DISCORD, "Discord")) if DISCORD else ""}
@@ -634,7 +639,7 @@ FOOT = f"""<footer>
     </div>
     <div>
       <h4>Assets</h4>
-      <ul>{"".join(f'<li><a href="{a["slug"]}.html">{a["name"]}</a></li>' for a in ASSETS)}<li><a href="pzenos.html" data-zenos>P_Zenos</a></li></ul>
+      <ul>{"".join(f'<li><a href="{a["slug"]}.html">{a["name"]}</a></li>' for a in ASSETS)}<li><a href="pzenos.html" data-zenos>P_Zenos</a></li><li><a href="documentation.html">Documentation</a></li></ul>
     </div>
     <div>
       <h4>Find me</h4>
@@ -679,6 +684,44 @@ def card(a, wide=False):
   </div>
   <span class="glare" aria-hidden="true"></span>
 </a>"""
+
+def doc_url(a):
+    path = f"docs/{a['slug']}.pdf"
+    assert a["slug"] in DOCS and os.path.exists(os.path.join(SITE, path)), f"{a['name']} has no manual: add {path} and its DOCS entry"
+    return path
+
+def doc_card(a):
+    ver, pages = DOCS[a["slug"]]
+    return f"""<a class="card" href="{doc_url(a)}" target="_blank" rel="noopener"{accent(a)}>
+  <div class="shot"><img src="{img(f"img/{a['slug']}/card.webp")}" alt="" loading="lazy" decoding="async" width="960" height="540"></div>
+  <div class="body">
+    <h3>{a['name']}</h3>
+    <span class="tag">{escape(a['sub'])}</span>
+    <p>Manual {ver} · {pages} pages · PDF</p>
+    <span class="more">Read the manual <i>→</i></span>
+  </div>
+  <span class="glare" aria-hidden="true"></span>
+</a>"""
+
+def documentation():
+    return head("Documentation · Jamzey St.", "Read the manual of every Jamzey St. asset for Unity online: setup, every setting, "
+                "scripting and troubleshooting.", "documentation.html", image="social",
+                ld=jsonld(ORG, crumbs("Documentation", "documentation.html"))) + f"""
+<main id="main">
+<section id="manuals">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><div class="kicker">Documentation</div><h1>The <em>manuals</em></h1></div>
+      <p>Every asset's full manual, free to read before you buy.</p>
+    </div>
+    <div class="cards{' two' if len(ASSETS) % 3 else ''}">
+{"".join(doc_card(a) for a in ASSETS)}
+    </div>
+    <div class="channel"><a class="btn btn-ghost" href="mailto:{EMAIL}">Question the manual doesn't answer? Email me</a></div>
+  </div>
+</section>
+</main>
+""" + FOOT
 
 def teaser(a):
     return f"""<a class="card soon {a['slug']}" href="{PATREON}" target="_blank" rel="noopener">
@@ -808,7 +851,7 @@ def index():
       <div class="promise"><i>01</i><div><b>Drop into your scene</b><span>Effects layer onto your existing scene through render passes.</span></div></div>
       <div class="promise"><i>02</i><div><b>Playable demo scenes</b><span>Every feature has a spot in a demo you can walk around in.</span></div></div>
       <div class="promise"><i>03</i><div><b>One-click setup</b><span>Setup Wizards check your project and fix what's missing.</span></div></div>
-      <div class="promise"><i>04</i><div><b>Documented & supported</b><span>PDF manuals, a clean C# API, and every message gets read.</span></div></div>
+      <div class="promise"><i>04</i><div><b>Documented & supported</b><span><a href="documentation.html">PDF manuals</a>, a clean C# API, and every message gets read.</span></div></div>
     </div>
   </div>
 </section>
@@ -981,6 +1024,7 @@ def product(a):
         {store_button(a, "Get it on the Asset Store")}
         {ext(a["demo"], a.get("demo_label", "Try the free demo"), "btn btn-ghost") if a.get("demo") else ""}
         {'<a class="btn btn-ghost" href="#video">Watch the trailer</a>' if vids else ""}
+        {ext(doc_url(a), "Documentation", "btn btn-ghost")}
       </div>
     </div>
     <div class="shot tilt"><img src="{img(f"img/{a['slug']}/{a.get('hero', a['gallery'][0][0])}.webp")}" alt="{escape(a['name'] + ' – ' + a['sub'])}" width="1600" height="900" fetchpriority="high" decoding="async"></div>
@@ -990,7 +1034,7 @@ def product(a):
 <nav class="p-nav" aria-label="On this page">
   <div class="wrap">
     <b>{escape(a['name'])}</b>
-    {'<a href="#video">Video</a>' if vids else ""}<a href="#features">Features</a><a href="#gallery">Gallery</a><a href="#specs">Requirements</a>
+    {'<a href="#video">Video</a>' if vids else ""}<a href="#features">Features</a><a href="#gallery">Gallery</a><a href="#specs">Requirements</a>{ext(doc_url(a), "Documentation")}
     {store_small}
   </div>
 </nav>
@@ -1030,7 +1074,7 @@ def product(a):
     </dl>
     <div class="p-cta" data-anim="up">
       <div><h3>{escape(a['name'])}</h3><p>{escape(a['tag'])}</p></div>
-      <div class="row">{store_button(a, f"View {a['name']} on the Asset Store")}{ext(a["demo"], a.get("demo_label", "Try the free demo"), "btn btn-ghost") if a.get("demo") else ""}</div>
+      <div class="row">{store_button(a, f"View {a['name']} on the Asset Store")}{ext(a["demo"], a.get("demo_label", "Try the free demo"), "btn btn-ghost") if a.get("demo") else ""}{ext(doc_url(a), "Read the manual", "btn btn-ghost")}</div>
     </div>
   </div>
 </section>
@@ -1263,7 +1307,7 @@ def not_found():
     return page.replace("<head>\n", '<head>\n<base href="/">\n', 1)
 
 def sitemap():
-    pages = [""] + [f"{a['slug']}.html" for a in ASSETS] + ["work.html", "pzenos.html"]
+    pages = [""] + [f"{a['slug']}.html" for a in ASSETS] + ["documentation.html", "work.html", "pzenos.html"]
     return ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
             "".join(f"  <url><loc>{URL}{p}</loc></url>\n" for p in pages) + "</urlset>\n")
 
@@ -1272,7 +1316,8 @@ for a in ASSETS:
     write(f"{a['slug']}.html", product(a))
 write("pzenos.html", zenos())
 write("work.html", work())
+write("documentation.html", documentation())
 write("404.html", not_found())
 write("sitemap.xml", sitemap())
 write("robots.txt", f"User-agent: *\nAllow: /\n\nSitemap: {URL}sitemap.xml\n")
-print("built", 4 + len(ASSETS), "pages, sitemap.xml and robots.txt")
+print("built", 5 + len(ASSETS), "pages, sitemap.xml and robots.txt")

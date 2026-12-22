@@ -15,3 +15,6 @@ The old address, https://0jamzey0.github.io/, forwards every page here.
 - `blockbloom/` (the game's own section: page and privacy policy, hand-written, not made by `build.py`; to move to its own
   site later) and `app-ads.txt` at the root (AdMob reads it there; keep it). Google Play and the game link to
   `blockbloom/privacy.html`, so that address must keep working.
+- Every asset's manual is at `docs/<slug>.pdf`, listed on `documentation.html` and linked from its page. When an asset or its
+  manual changes, replace the PDF and update `DOCS` in `build.py`. The Unity Asset Store pages link to these addresses: never
+  rename them.
