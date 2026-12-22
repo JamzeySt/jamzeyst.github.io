@@ -56,8 +56,14 @@ GALLERY = {
                                                          "Editor Customizer/StoreMedia_v5/10_guided_tour.png",
                                                          "Editor Customizer/StoreMedia_v5/11_build_your_own_modules.png",
                                                          "Editor Customizer/StoreMedia_v5/12_safe_by_design.png"]),
+    # Same images, same order as the Asset Store listing; the 3:2 cover comes first.
+    "crimson": ("Crimson/StoreMedia", ".png", [
+        ("Crimson/StoreMedia/KeyImages/Cover_1950x1300.png", "cover"), "01_Hero", "02_Live_Splash", "03_Characters",
+        "04_Marks", "05_Pools", "06_Arteries", "07_Drying", "08_Washing", "09_Presets", "10_Gore_Levels",
+        "11_Any_Material", "12_HDRP_And_URP", "13_Shooting_Range", "14_Tools", "15_Features", "16_Scripting"]),
 }
-CARD = {"editor-customizer": "Editor Customizer/StoreMedia_v5/KeyImages/YouTube_Thumbnail_v5_1280x720.png",
+CARD = {"crimson": "Crimson/StoreMedia/KeyImages/YouTube_Thumbnail_1280x720.png",
+        "editor-customizer": "Editor Customizer/StoreMedia_v5/KeyImages/YouTube_Thumbnail_v5_1280x720.png",
         "downpour": "Downpour/v11_media/StoreMedia/V11_01_Hero.png",
         "frostfall": F2 + "A_replaces_old/key_images/Fab_Thumbnail_1920x1080.jpg"}
 HERO = {"frostfall": F2 + "A_replaces_old/key_images/Fab_Thumbnail_1920x1080.jpg",

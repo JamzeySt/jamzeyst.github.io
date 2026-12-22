@@ -37,7 +37,7 @@ SNOW = True
 NEWS = ("New", "Daybreak 1.5b: weather states, volumetric clouds and an aurora", "daybreak.html")
 # Each asset's accent colour, used for card glows, feature markers and its page's hero light.
 ACCENT = {"frostfall": "#7DB9E8", "downpour": "#3FA7B5", "carve": "#B8925A", "scorch": "#E25E22",
-          "editor-customizer": "#8B6CF0", "daybreak": "#E36F86"}
+          "editor-customizer": "#8B6CF0", "daybreak": "#E36F86", "crimson": "#B3202C"}
 
 def ext(href, text, cls=""):
     c = f' class="{cls}"' if cls else ""
@@ -405,6 +405,60 @@ ASSETS = [
         specs=[("Unity", "6.0 LTS or newer"), ("Render pipelines", "URP 17.0+ & Built-in"),
                ("Version", "1.5b"), ("Demo scenes", "Showcase (desktop + mobile) & Minimal"),
                ("Manual", "23-page PDF"), ("Content", "Original and procedural, no third-party content")],
+    ),
+    dict(
+        # social = the link-preview image (img/crimson/social.jpg).
+        slug="crimson", name="Crimson", sub="Volumetric Blood for HDRP & URP",
+        store="https://assetstore.unity.com/packages/slug/435048", version="1.0", hero="card", social="social",
+        pipelines=["HDRP", "URP"],
+        tag="Blood that behaves like a liquid: live splashes hit your scene, stay on moving characters, run, pool, "
+            "dry and wash off.",
+        lead="One line of code throws a splash that is simulated on the GPU and collides with your scene and your "
+             "characters. What lands marks the surface, runs down the body it hit, gathers into pools, dries from "
+             "glossy red to matte brown and washes off in water. It works over the materials you already use.",
+        videos=[("BT5x9QMmTsU", "Crimson trailer", "Live splashes, blood on characters, pools, drying & washing")],
+        features=[
+            ("Live splashes", ["Every hit is a fresh GPU simulation, not a baked clip: impacts, slashes, splashes, "
+                               "arterial jets, streams and drips",
+                               "Droplets merge into one thick, glossy, refractive liquid, lit by your lights and shadows",
+                               "They collide with the scene the camera sees and with your characters, then leave marks "
+                               "that match how they flew"]),
+            ("Blood on characters", ["Any skinned character keeps blood where it landed, through any animation, IK or ragdoll",
+                                     "Wet blood runs down the skin and crosses UV seams, then dries",
+                                     "Drawn over the materials you already use; alpha-clipped hair and cloth keep their holes",
+                                     "A built-in check tells you if a character's UVs can carry blood, and fixes it"]),
+            ("Marks & pools", ["160 original marks in eight kinds, picked by size and speed",
+                               "Lit decals on any material that receives them",
+                               "Heavy bleeding becomes pools that spread in uneven lobes, stop at walls, settle and dry in place"]),
+            ("Dries & washes off", ["Four stages from fresh to dry on marks, pools and bodies, in the time you set",
+                                    "Rain, showers, rain zones or a single call wash blood away"]),
+            ("Looks & age ratings", ["Realistic, Stylized, Alien and Ink presets, plus your own; one switch recolours every layer",
+                                     "Four gore levels, down to none, from one setting in your options menu"]),
+            ("Easy to set up", ["A Start Screen that finds what stops blood from showing, and fixes it",
+                                "Live inspectors and a test bench that works without Play Mode",
+                                "Hit, Slash, Pour and Rain prefabs, and a small C# API: one line per hit",
+                                "Five demo scenes, including a guided crime scene and a playable shooting range"]),
+        ],
+        gallery=[("cover", "Crimson cover: a live splash hitting the wall of the crime scene", "whole"),
+                 ("01_hero", "Blood that behaves like a liquid and stays where it lands"),
+                 ("02_live_splash", "Every hit is a live splash, simulated on the GPU"),
+                 ("03_characters", "Stays on moving characters and runs down across UV seams"),
+                 ("04_marks", "160 original marks, picked by size and by how the blood flew"),
+                 ("05_pools", "Pools spread in lobes around obstacles, settle and dry in place"),
+                 ("06_arteries", "Arteries, streams and drips"),
+                 ("07_drying", "Dries on every layer, in the time you set"),
+                 ("08_washing", "Washes off: rain, showers, hoses or one call"),
+                 ("09_presets", "Four presets, plus your own: one switch recolours every layer"),
+                 ("10_gore_levels", "Gore levels for age ratings, down to none"),
+                 ("11_any_material", "Any material: no shader conversion, cut-outs keep their holes"),
+                 ("12_hdrp_and_urp", "The same blood in HDRP and URP, in one package"),
+                 ("13_shooting_range", "Playable shooting range with entry and exit wounds, ragdolls and pools"),
+                 ("14_tools", "The Start Screen finds what is missing and fixes it"),
+                 ("15_features", "Feature list"), ("16_scripting", "A small C# API")],
+        specs=[("Unity", "6.0 LTS or newer"), ("Render pipelines", "HDRP 17.0+ & URP 17.0+"),
+               ("Graphics", "Compute shaders and async GPU readback (no OpenGL, no WebGL)"),
+               ("Version", "1.0"), ("Demo scenes", "Crime scene, Shooting Range, Showcase, Review & Minimal"),
+               ("Manual", "20-page PDF")],
     ),
 ]
 
