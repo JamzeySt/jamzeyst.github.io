@@ -34,7 +34,7 @@ GOATCOUNTER = ""   # GoatCounter site code, e.g. "jamzey" for jamzey.goatcounter
 # Visitors can switch it off with the snowflake button. Set False after the holidays and rebuild.
 SNOW = True
 # The pill above the homepage headline: (label, text, link). Set to None to hide it.
-NEWS = ("New", "Daybreak 1.5b: weather states, volumetric clouds and an aurora", "daybreak.html")
+NEWS = ("New", "Crimson: blood that splashes, runs, pools, dries and washes off", "crimson.html")
 # Each asset's accent colour, used for card glows, feature markers and its page's hero light.
 ACCENT = {"frostfall": "#7DB9E8", "downpour": "#3FA7B5", "carve": "#B8925A", "scorch": "#E25E22",
           "editor-customizer": "#8B6CF0", "daybreak": "#E36F86", "crimson": "#B3202C"}
