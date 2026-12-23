@@ -34,7 +34,7 @@ GOATCOUNTER = ""   # GoatCounter site code, e.g. "jamzey" for jamzey.goatcounter
 # Visitors can switch it off with the snowflake button. Set False after the holidays and rebuild.
 SNOW = True
 # The pill above the homepage headline: (label, text, link). Set to None to hide it.
-NEWS = ("New", "Crimson: blood that splashes, runs, pools, dries and washes off", "crimson.html")
+NEWS = ("Soon", "Downpour 2.0: a rainy roadside diner, weather zones and lens flares", "downpour.html")
 # Each asset's accent colour, used for card glows, feature markers and its page's hero light.
 ACCENT = {"frostfall": "#7DB9E8", "downpour": "#3FA7B5", "carve": "#B8925A", "scorch": "#E25E22",
           "editor-customizer": "#8B6CF0", "daybreak": "#E36F86", "crimson": "#B3202C"}
@@ -118,50 +118,62 @@ ASSETS = [
                ("Content", "Original; Cabin demo uses CC0 props (Poly Haven) & SUV (Jermesa Studio)")],
     ),
     dict(
+        # The store still sells 1.1 until 2.0 is approved. Once it is live: drop "coming to the Asset Store" from new= and specs,
+        # and change NEWS from "Soon" to "New".
         slug="downpour", name="Downpour", sub="Rain & Wet Surfaces for HDRP & URP",
-        store="https://assetstore.unity.com/packages/package/415192", version="1.1", demo="https://jamzey.itch.io/downpour", hero="thumbnail",
+        store="https://assetstore.unity.com/packages/package/415192", version="2.0", demo="https://jamzey.itch.io/downpour", hero="thumbnail",
+        demo_label="Free demo (version 1.1, not 2.0)", social="social",
         pipelines=["HDRP", "URP"],
         tag="Rain-soaked scenes without touching a single material.",
-        lead="Streets darken and gloss, puddles fill the low spots, water runs down walls and slopes, drops run down "
-             "glass and cars, rain glints in your streetlamps, and everything under a roof stays dry. It works on "
-             "every object whatever shader it uses, in HDRP and URP.",
-        videos=[("Shq2jn_EiPQ", "Downpour trailer", "Rain & wet surfaces for HDRP"),
-                ("Aodo_yMEnO4", "Downpour 1.1 update", "URP, rain lit by local lights & water on slopes")],
-        new=("New in 1.1", ["URP support in Forward, Forward+ and Deferred, set up by the Setup Wizard",
-                            "Rain lit by local lights: drops glint in streetlamps, neon and headlights",
-                            "Water flowing on slopes, gathering into channels along gutters and curbs",
-                            "Wall streams that come and go and start again under every ledge",
-                            "A new editor: live dry/wet preview, forecast strip, scene checks and GPU cost per system"]),
+        lead="Streets darken and gloss, puddles fill the low spots and mirror your lights, water runs down walls and "
+             "slopes, drops run down glass and cars, and everything under a roof stays dry. It works on every object "
+             "whatever shader it uses, in HDRP and URP. Downpour 2.0 adds a roadside diner to walk through, a "
+             "different weather for each place, and lens flares.",
+        videos=[("Aodo_yMEnO4", "Downpour 1.1 update", "URP, rain lit by local lights & water on slopes"),
+                ("Shq2jn_EiPQ", "Downpour trailer", "Shown in version 1.0: rain & wet surfaces for HDRP")],
+        new=("New in 2.0 (free update, coming to the Asset Store)", [
+            "Roadside Diner demo: walk a neon-lit diner and gas station in a rainstorm, with nine marked spots that show "
+            "what each feature does",
+            "Weather Zones: a storm down the road, a dry tunnel, a street where the rain has passed, blended as you walk in",
+            "Lens flares: soft star-shaped rays around lamps, neon and headlights",
+            "Rain haze, rebuilt: it builds up while it rains, lingers after it and leaves a low mist over wet streets",
+            "Quality presets from Low to Ultra, which can follow Unity's quality levels",
+            "Water that creeps in under roofs, Stay Dry layers, and rain sound that changes with how open the shelter is",
+            "Lower GPU cost with the same picture",
+            "Setup Wizard and Scene check now cover every quality level, with one-click fixes"]),
         features=[
             ("Wet surfaces, any shader", ["Porous materials darken, everything turns glossy",
-                                          "Water film on level ground and runnels down walls",
-                                          "Forward-only materials (hair, fabric, StackLit) get a sheen"]),
-            ("Puddles & ripples", ["Puddles fill dips and gutters, stable from any distance",
+                                          "Water film on level ground, streams that come and go down walls",
+                                          "Water flows down ramps and streets and gathers along gutters and curbs"]),
+            ("Puddles & ripples", ["Puddles fill dips and gutters, or paint your own in any shape",
                                    "Soaked rims and deeper, darker water in the middle",
                                    "Raindrop ripples plus rings from drips and footsteps"]),
             ("Drops on every object", ["Drops cling, slide in stick-slip bursts and leave trails",
-                                       "Beads only on water-repellent surfaces like paint, metal and glass",
+                                       "Hanging drops under free edges, no distant sparkle",
                                        "Glass and transparent materials included"]),
             ("Moving objects", ["Drops ride along with characters, vehicles and props",
                                 "Each object soaks up in the rain and dries under cover",
-                                "Footstep rings, splashes and damp prints"]),
+                                "Footsteps push through puddles and leave prints, with sound"]),
             ("Shelter & runoff", ["Roofs, awnings, glass canopies and car interiors stay dry, no colliders needed",
                                   "Drops fall from free edges and splash where they leave",
                                   "Eaves drip from a few points, like real gutters"]),
-            ("Rain & weather", ["Refracting rain streaks with wind and gusts, hidden under roofs",
-                                "Lightning, lens drops, rain haze and mist",
+            ("Rain & weather", ["Refracting rain streaks with wind and gusts, lit by your lamps",
+                                "Lightning with bolts and thunder, and raindrops on the camera lens",
                                 "5 presets blended at runtime, scripting API and events"]),
         ],
-        gallery=[("v11_01_hero", "Downpour 1.1 hero street with neon and lit rain"), ("v11_02_lit_rain", "Rain lit by streetlamps"),
-                 ("v11_03_lamp_glow", "Lamps glow in the wet air"), ("v11_05_slope_flow", "Water flowing down a slope"),
-                 ("v11_04_slopes", "Sheets of water draining a ramp"), ("v11_06_wall_streams", "Water streaming down walls"),
-                 ("02_before_after", "Dry and wet, before and after"),
-                 ("04_puddles", "Puddles with ripples"), ("07_running_drops", "Running drops"),
-                 ("11_shelter", "Dry under shelter"), ("14_lightning", "Lightning over the wet street"),
-                 ("v11_07_hdrp_urp", "HDRP and URP side by side"), ("v11_08_editor", "The Downpour editor with live preview")],
+        gallery=[("01_hero", "Downpour 2.0: the Roadside Diner at night in heavy rain"),
+                 ("02_diner_demo", "The Roadside Diner demo: outside, inside and at the gas station"),
+                 ("03_dry_to_wet", "The same scene dry and with Downpour"), ("04_weather_zones", "Weather Zones: three places, three weathers"),
+                 ("05_puddles", "Puddles that mirror the neon"), ("06_creep", "Water creeping in under the canopy"),
+                 ("07_drops", "Drops running down a car window"), ("08_rain_haze", "Rain haze off and on"),
+                 ("09_lens_flares", "Lens flares on lamps and neon"), ("10_lit_rain", "Rain lit by streetlamps and neon"),
+                 ("11_shelter", "Dry under the gas station roof"), ("12_slopes", "Sheets of water draining a ramp"),
+                 ("13_puddle_modes", "Automatic and painted puddles"), ("14_footsteps", "Footsteps ripple through a puddle"),
+                 ("15_lens_drops", "Raindrops on the camera lens"), ("16_presets", "The five weather presets")],
         specs=[("Unity", "6.0 LTS or newer"), ("Render pipelines", "HDRP 17.0+ & URP 17.0+"),
-               ("Approach", "No material changes"), ("Version", "1.1"),
-               ("Demo scenes", "Showcase street + minimal"), ("Content", "100% original")],
+               ("Platforms", "Desktop and console class; no WebGL or XR"),
+               ("Version", "2.0, coming to the Asset Store (1.1 is there now)"),
+               ("Demo scenes", "Roadside Diner, Showcase street & minimal"), ("Content", "100% original")],
     ),
     dict(
         slug="carve", name="Carve", sub="Silhouette Parallax Occlusion Mapping for HDRP & URP",

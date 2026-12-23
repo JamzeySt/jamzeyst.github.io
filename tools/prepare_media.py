@@ -22,11 +22,11 @@ GALLERY = {
         F2 + "B_new_features/screenshots/11_tracks_from_anything.png", F2 + "B_new_features/screenshots/13_snow_paint.png",
         F2 + "B_new_features/screenshots/14_unity_terrains.png", F2 + "A_replaces_old/screenshots/06_blizzards.png",
         F2 + "A_replaces_old/screenshots/03_deep_snow.png"]),
-    "downpour": ("Downpour/Fab/Gallery", ".jpg", ["Downpour/v11_media/StoreMedia/V11_01_Hero.png", "Downpour/v11_media/StoreMedia/V11_02_Lit_Rain.png",
-                                                  "Downpour/v11_media/StoreMedia/V11_03_Lamp_Glow.png", "Downpour/v11_media/StoreMedia/V11_05_Slope_Flow.png",
-                                                  "Downpour/v11_media/StoreMedia/V11_04_Slopes.png", "Downpour/v11_media/StoreMedia/V11_06_Wall_Streams.png",
-                                                  "02_Before_After", "04_Puddles", "07_Running_Drops", "11_Shelter",
-                                                  "14_Lightning", "Downpour/v11_media/StoreMedia/V11_07_HDRP_URP.png", "Downpour/v11_media/StoreMedia/V11_08_Editor.png"]),
+    # Same images, same order as the Asset Store listing (2.0).
+    "downpour": ("Downpour/v20_media/StoreMedia/JPG_4K", ".jpg", ["01_Hero", "02_Diner_Demo", "03_Dry_To_Wet", "04_Weather_Zones",
+                                                                  "05_Puddles", "06_Creep", "07_Drops", "08_Rain_Haze", "09_Lens_Flares",
+                                                                  "10_Lit_Rain", "11_Shelter", "12_Slopes", "13_Puddle_Modes",
+                                                                  "14_Footsteps", "15_Lens_Drops", "16_Presets"]),
     # Same images, same order as the Asset Store listing (2.0 draft); 01_Hero stands in for the 3:2 cover.
     "scorch": ("Scorch/StoreMedia", ".png", ["Scorch/StoreMedia_20/01_Hero.png", "Scorch/StoreMedia_20/02_Before_After.png",
                                              "Scorch/StoreMedia_20/11_Firelight.png", "Scorch/StoreMedia_20/13_Flame_Modes.png",
@@ -64,10 +64,10 @@ GALLERY = {
 }
 CARD = {"crimson": "Crimson/StoreMedia/KeyImages/YouTube_Thumbnail_1280x720.png",
         "editor-customizer": "Editor Customizer/StoreMedia_v5/KeyImages/YouTube_Thumbnail_v5_1280x720.png",
-        "downpour": "Downpour/v11_media/StoreMedia/V11_01_Hero.png",
+        "downpour": "Downpour/v20_media/StoreMedia/KeyImages/YouTube_Thumbnail_1280x720.png",
         "frostfall": F2 + "A_replaces_old/key_images/Fab_Thumbnail_1920x1080.jpg"}
 HERO = {"frostfall": F2 + "A_replaces_old/key_images/Fab_Thumbnail_1920x1080.jpg",
-        "downpour": "Downpour/v11_media/StoreMedia/V11_01_Hero.png"}
+        "downpour": "Downpour/v20_media/StoreMedia/JPG_4K/01_Hero.jpg"}
 
 args = sys.argv[1:]
 FORCE = "--force" in args
