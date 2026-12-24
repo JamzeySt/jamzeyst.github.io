@@ -10,6 +10,7 @@ from PIL import Image
 
 SITE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MEDIA = "D:/StoreAssetProjects_Media/Publishing"
+DOWNPOUR = "D:/StoreAssetRepos/Downpour/Media"
 F2 = "Frostfall/marketing_2.0/upload_2.0/"
 
 GALLERY = {
@@ -90,6 +91,11 @@ def save(im, path, width, q=82):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     im.save(path, "JPEG", quality=q, optimize=True, progressive=True)
 
+def original(rel):
+    """Full path of a store image. Downpour's media lives in the clone of its own repository."""
+    path = f"{MEDIA}/{rel}"
+    return path if os.path.exists(path) or not rel.startswith("Downpour/") else f"{DOWNPOUR}/{rel[len('Downpour/'):]}"
+
 def source(folder, ext, pick):
     """(media-relative path, site name) for a gallery pick: a name, a path, or a (path, site name) pair."""
     if isinstance(pick, tuple):
@@ -98,48 +104,53 @@ def source(folder, ext, pick):
         return pick, os.path.splitext(os.path.basename(pick))[0].lower()
     return f"{folder}/{pick}{ext}", pick.lower()
 
-for slug, (folder, ext, picks) in GALLERY.items():
-    if ONLY and slug not in ONLY:
-        continue
-    for pick in picks:
-        rel, name = source(folder, ext, pick)
-        src = Image.open(f"{MEDIA}/{rel}")
-        png = rel.endswith(".png")
-        out = f"{SITE}/img/{slug}/{name}"
-        save(src, out + ".jpg", 1600, 86 if png else 82)
-        save(src, out + "_thumb.jpg", 640, 80 if png else 78)
-    card = CARD.get(slug, source(folder, ext, picks[0])[0])
-    save(Image.open(f"{MEDIA}/{card}"), f"{SITE}/img/{slug}/card.jpg", 960, 86 if slug in CARD or card.endswith(".png") else 82)
-    if slug in HERO:
-        save(Image.open(f"{MEDIA}/{HERO[slug]}"), f"{SITE}/img/{slug}/thumbnail.jpg", 1600, 86)
+def main():
+    for slug, (folder, ext, picks) in GALLERY.items():
+        if ONLY and slug not in ONLY:
+            continue
+        for pick in picks:
+            rel, name = source(folder, ext, pick)
+            src = Image.open(original(rel))
+            png = rel.endswith(".png")
+            out = f"{SITE}/img/{slug}/{name}"
+            save(src, out + ".jpg", 1600, 86 if png else 82)
+            save(src, out + "_thumb.jpg", 640, 80 if png else 78)
+        card = CARD.get(slug, source(folder, ext, picks[0])[0])
+        save(Image.open(original(card)), f"{SITE}/img/{slug}/card.jpg", 960, 86 if slug in CARD or card.endswith(".png") else 82)
+        if slug in HERO:
+            save(Image.open(original(HERO[slug])), f"{SITE}/img/{slug}/thumbnail.jpg", 1600, 86)
 
-if not ONLY or "assault-rifles" in ONLY:
-    save(Image.open(f"{MEDIA}/WeaponShowcase/KeyImages_v2/C_workshop_social_1200x630.png"), f"{SITE}/img/assault-rifles/social.jpg", 1200, 88)
+    if not ONLY or "assault-rifles" in ONLY:
+        save(Image.open(f"{MEDIA}/WeaponShowcase/KeyImages_v2/C_workshop_social_1200x630.png"), f"{SITE}/img/assault-rifles/social.jpg", 1200, 88)
 
-if not LOGO:
-    print("media ok (logo, social image and favicon unchanged)")
-    sys.exit(0)
+    if not LOGO:
+        print("media ok (logo, social image and favicon unchanged)")
+        return
 
-social =Image.open(f"{MEDIA}/Fab_Profile/JamzeySt_Fab_Cover_1920x540.png").convert("RGB")
-canvas = Image.new("RGB", (1200, 630), social.getpixel((4, 4)))
-s = social.resize((1200, round(540 * 1200 / 1920)), Image.LANCZOS)
-canvas.paste(s, (0, (630 - s.height) // 2))
-canvas.save(f"{SITE}/img/social.jpg", "JPEG", quality=86)
+    social =Image.open(f"{MEDIA}/Fab_Profile/JamzeySt_Fab_Cover_1920x540.png").convert("RGB")
+    canvas = Image.new("RGB", (1200, 630), social.getpixel((4, 4)))
+    s = social.resize((1200, round(540 * 1200 / 1920)), Image.LANCZOS)
+    canvas.paste(s, (0, (630 - s.height) // 2))
+    canvas.save(f"{SITE}/img/social.jpg", "JPEG", quality=86)
 
-# J mark from the logo: crop, key out the cream background
-logo = Image.open(LOGO).convert("RGBA")
-bg = logo.getpixel((2, 2))[:3]
-mark = logo.crop((30, 75, 111, 174))
-px = mark.load()
-for y in range(mark.height):
-    for x in range(mark.width):
-        r, g, b, a = px[x, y]
-        d = math.dist((r, g, b), bg)
-        px[x, y] = (r, g, b, 0 if d < 18 else 255 if d > 60 else int((d - 18) / 42 * 255))
-mark.save(f"{SITE}/img/mark.png")
-icon = Image.new("RGBA", (128, 128), (0, 0, 0, 0))
-m = mark.resize((round(mark.width * 116 / mark.height), 116), Image.LANCZOS)
-icon.paste(m, ((128 - m.width) // 2, 6), m)
-icon.save(f"{SITE}/favicon.png")
-logo.convert("RGB").save(f"{SITE}/img/logo.png")
-print("media ok")
+    # J mark from the logo: crop, key out the cream background
+    logo = Image.open(LOGO).convert("RGBA")
+    bg = logo.getpixel((2, 2))[:3]
+    mark = logo.crop((30, 75, 111, 174))
+    px = mark.load()
+    for y in range(mark.height):
+        for x in range(mark.width):
+            r, g, b, a = px[x, y]
+            d = math.dist((r, g, b), bg)
+            px[x, y] = (r, g, b, 0 if d < 18 else 255 if d > 60 else int((d - 18) / 42 * 255))
+    mark.save(f"{SITE}/img/mark.png")
+    icon = Image.new("RGBA", (128, 128), (0, 0, 0, 0))
+    m = mark.resize((round(mark.width * 116 / mark.height), 116), Image.LANCZOS)
+    icon.paste(m, ((128 - m.width) // 2, 6), m)
+    icon.save(f"{SITE}/favicon.png")
+    icon.resize((48, 48), Image.LANCZOS).save(f"{SITE}/favicon-48.png", optimize=True)     # the one browser tabs load
+    logo.convert("RGB").save(f"{SITE}/img/logo.png")
+    print("media ok")
+
+if __name__ == "__main__":
+    main()

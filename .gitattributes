@@ -2,3 +2,4 @@
 *.pack binary
 *.webp binary
 *.pdf binary
+*.avif binary

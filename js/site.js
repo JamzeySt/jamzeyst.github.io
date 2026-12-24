@@ -9,15 +9,21 @@ document.addEventListener("keydown", e => {
   if (e.key === "Escape" && nav?.classList.contains("open")) { nav.classList.remove("open"); menuBtn.setAttribute("aria-expanded", "false"); menuBtn.focus(); }
 });
 
-// YouTube thumbnails load only when they get near the viewport
-const thumbs = document.querySelectorAll(".yt");
-const loadThumb = btn => { btn.style.backgroundImage = `url(https://i.ytimg.com/vi/${btn.dataset.id}/hqdefault.jpg)`; };
+// True once the browser has picked an AVIF for any picture on the page, so scripts can ask for the lighter file too
+const avif = () => [...document.querySelectorAll("picture img")].some(i => /\.avif/.test(i.currentSrc));
+
+// Video pictures load only when they get near the viewport
+const thumbs = document.querySelectorAll(".yt"), films = document.querySelectorAll("video[data-poster]");
+const loadThumb = el => {
+  if (el.dataset.poster) el.poster = el.dataset.avif && avif() ? el.dataset.avif : el.dataset.poster;
+  else el.style.backgroundImage = `url(https://i.ytimg.com/vi/${el.dataset.id}/hqdefault.jpg)`;
+};
 if ("IntersectionObserver" in window) {
   const io = new IntersectionObserver(es => es.forEach(en => {
     if (en.isIntersecting) { loadThumb(en.target); io.unobserve(en.target); }
   }), { rootMargin: "300px" });
-  thumbs.forEach(b => io.observe(b));
-} else thumbs.forEach(loadThumb);
+  [...thumbs, ...films].forEach(b => io.observe(b));
+} else [...thumbs, ...films].forEach(loadThumb);
 thumbs.forEach(btn => {
   btn.addEventListener("click", () => {
     const frame = document.createElement("div");
@@ -34,17 +40,25 @@ thumbs.forEach(btn => {
 
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+// Looping decorations hold still while they are off screen (.rest in style.css): some of them repaint on every frame
+if (!still && "IntersectionObserver" in window) {
+  const io = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle("rest", !e.isIntersecting)), { rootMargin: "120px" });
+  document.querySelectorAll(".hero, .p-hero, .hero h1 em, h2 em, .yt .play").forEach(el => io.observe(el));
+}
+
 const lb = document.querySelector("dialog.lightbox");
 if (lb) {
   const shots = [...document.querySelectorAll(".gallery button")];
   const img = lb.querySelector("img"), cap = lb.querySelector("p"), count = lb.querySelector(".lb-count");
   const pad = n => String(n).padStart(2, "0");
-  let i = 0, swap = 0;
+  let i = 0, swap = 0, light = false;
+  const url = b => light && b.dataset.avif || b.dataset.full;
   const set = () => {
-    img.src = shots[i].dataset.full;
+    light = light || avif();
+    img.src = url(shots[i]);
     img.alt = cap.textContent = shots[i].querySelector("img").alt;
     if (count) count.textContent = `${pad(i + 1)} / ${pad(shots.length)}`;
-    new Image().src = shots[(i + 1) % shots.length].dataset.full;   // the next shot is ready before it's asked for
+    new Image().src = url(shots[(i + 1) % shots.length]);   // the next shot is ready before it's asked for
   };
   const show = (n, fade) => {
     i = (n + shots.length) % shots.length;
@@ -82,17 +96,19 @@ if (lb) {
 (() => {
   const top = document.querySelector(".top"), bar = document.querySelector(".progress"), up = document.querySelector(".to-top");
   if (!top && !bar && !up) return;
-  let queued = false;
+  let queued = false, max = 0;
+  const measure = () => { max = document.documentElement.scrollHeight - innerHeight; };   // once per layout change, not on every scroll
   const update = () => {
     queued = false;
-    const y = scrollY, max = document.documentElement.scrollHeight - innerHeight;
+    const y = scrollY;
     top?.classList.toggle("scrolled", y > 8);
     bar?.style.setProperty("--p", max > 0 ? Math.min(y / max, 1).toFixed(4) : 0);
     up?.classList.toggle("show", y > innerHeight * 1.2);
   };
   addEventListener("scroll", () => { if (!queued) { queued = true; requestAnimationFrame(update); } }, { passive: true });
-  addEventListener("resize", update);
-  update();
+  addEventListener("resize", () => { measure(); update(); });
+  new ResizeObserver(measure).observe(document.body);
+  measure(); update();
   up?.addEventListener("click", () => {
     scrollTo({ top: 0, behavior: still ? "auto" : "smooth" });
     document.querySelector(".top .brand")?.focus({ preventScroll: true });

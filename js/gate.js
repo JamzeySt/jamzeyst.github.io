@@ -50,13 +50,18 @@
     return span;
   };
 
+  // Fetches the first hero slide of P_Zenos in the format that page will ask for
+  const firstSlide = () => {
+    document.createElement("picture").innerHTML = '<source type="image/avif" srcset="img/pzenos/05-1920.avif"><img src="img/pzenos/05.webp" alt="">';
+  };
+
   let leaving = false;
   const toZenos = href => {
     const tpl = document.getElementById("pz-gate-tpl");
     if (still || !tpl) return go(href, "zenos");
     if (leaving) return;
     leaving = true;
-    new Image().src = "img/pzenos/05.webp";   // the first hero slide, so it is ready when the water drains
+    firstSlide();                             // so it is ready when the water drains
     root.classList.add("pz-leaving");
     const txt = brandText();
     if (txt) scramble(txt, "P_ZENOS", 1100);
@@ -98,7 +103,7 @@
     const l = document.createElement("link");
     l.rel = "prefetch"; l.href = "pzenos.html";
     document.head.append(l);
-    new Image().src = "img/pzenos/05.webp";
+    firstSlide();
   };
   document.addEventListener("pointerover", warm, { passive: true });
   document.addEventListener("focusin", warm);

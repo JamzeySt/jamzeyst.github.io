@@ -13,6 +13,7 @@
 
   if (touch) hint.textContent = hint.dataset.text = "Drag to turn · pinch to zoom";
 
+  let drawn = "";                                                     // what the canvas shows, so an unchanged picture is not drawn again
   let cur = -1, yaw = 0, row = HOME, apart = 0, zoom = 1, px = .5, py = .5, vel = 0, raf = 0, last = 0, run = 0, wanted = "", shown = "", live = false, aim = null;
 
   // ---- files: compressed pictures stay in memory, only the last few are kept decoded (phones run out of memory otherwise)
@@ -61,6 +62,9 @@
     if (!b || wanted !== want || m !== cur) return;
     shown = `${want}/${b.width === W ? 1 : 0}`;
     const cw = canvas.width, ch = canvas.height, w = b.width / zoom, h = b.height / zoom;
+    const now = `${shown}/${cw}/${zoom}/${px}/${py}`;
+    if (live && now === drawn) return;
+    drawn = now;
     ctx.imageSmoothingQuality = "high";
     ctx.drawImage(b, (b.width - w) * px, (b.height - h) * py, w, h, 0, 0, cw, ch);
     if (!live) { live = true; root.classList.add("live"); }
@@ -185,7 +189,23 @@
   });
   $(".v-apart button").addEventListener("click", () => { if (cur < 0) return; if (zoom > 1) setZoom(1); strip(apart < STEPS / 2 ? STEPS - 1 : 0); });
 
-  // ---- choosing a model: the level row first, then the other heights and the take-apart strip
+  // ---- choosing a model: the level row first. The other heights and the take-apart strip are five times as much data, so they
+  // follow as soon as someone shows interest in the viewer: pointing at it, touching it, tabbing to it, or stopping to look.
+  let interest = false, keen = () => {};
+  const interested = new Promise(done => { keen = () => { interest = true; clearTimeout(dwell); done(); }; });
+  let dwell = 0;
+  root.addEventListener("pointerdown", () => keen(), { passive: true });
+  root.addEventListener("focusin", () => keen());
+  root.addEventListener("pointerenter", e => { if (!interest && e.pointerType === "mouse") { clearTimeout(dwell); dwell = setTimeout(keen, 150); } });
+  root.addEventListener("pointerleave", e => { if (!interest && e.pointerType === "mouse") clearTimeout(dwell); });
+  if (touch && "IntersectionObserver" in window) {
+    const io = new IntersectionObserver(([e]) => {                    // no pointer to go by: most of the picture on screen for a moment
+      if (interest) return io.disconnect();
+      clearTimeout(dwell);
+      if (e.intersectionRatio >= .6) dwell = setTimeout(keen, 900);
+    }, { threshold: [0, .6] });
+    io.observe(stage);
+  }
   const pick = async m => {
     if (m === cur && !root.classList.contains("failed")) return;
     stop(); cur = m; live = false; yaw = 0; row = HOME; apart = 0; slider.value = 0; setZoom(1);
@@ -202,6 +222,7 @@
       await load(m, `r${HOME}`);
       if (m !== cur) return;
       size(); draw();
+      if (!interest) { root.classList.remove("busy"); await interested; if (m !== cur) return; root.classList.add("busy"); }
       const rest = ["r3", "r1", "apart", "r4", "r0"];
       for (let i = 0; i < rest.length; i++) { bar.style.setProperty("--p", (i + 1) / (rest.length + 1)); await load(m, rest[i]); if (m !== cur) return; }
     } catch (e) { if (m === cur && !live) root.classList.add("failed"); }

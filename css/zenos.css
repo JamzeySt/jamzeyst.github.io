@@ -11,6 +11,7 @@ body.pz {
   font: 500 17px/1.65 Inter, "Segoe UI", system-ui, sans-serif; -webkit-font-smoothing: antialiased; overflow-x: clip;
 }
 .pz img { max-width: 100%; height: auto; display: block; }
+.pz picture { display: contents; }
 .pz a { color: inherit; }
 .pz h1, .pz h2, .pz h3 { margin: 0; line-height: 1.08; font-weight: 800; letter-spacing: -.02em; text-wrap: balance; }
 .pz p { margin: 0; text-wrap: pretty; }

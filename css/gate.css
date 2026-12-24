@@ -16,7 +16,7 @@
 .pz-emblem .pz-ring, .pz-emblem .pz-ring2 { fill: none; stroke: currentColor; }
 .pz-emblem .pz-ring { stroke-width: 2.4; stroke-dasharray: 290; }
 .pz-emblem .pz-ring2 { stroke-width: 1; stroke-dasharray: 2 4; opacity: .7; }
-.pz-emblem .pz-ticks line { stroke: currentColor; stroke-width: 1.4; opacity: .85; }
+.pz-emblem .pz-ticks path { stroke: currentColor; stroke-width: 1.4; opacity: .85; }
 .pz-emblem .pz-star { transform-origin: 50px 50px; transform-box: view-box; }
 .pz-emblem .pz-star path { fill: currentColor; }
 .pz-emblem .pz-star .pz-star2 { fill: var(--pz-gold-hi); opacity: .75; }

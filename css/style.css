@@ -80,6 +80,7 @@ p { text-wrap: pretty; }
 a:focus-visible, button:focus-visible { outline: 3px solid var(--orange); outline-offset: 3px; border-radius: 8px; }
 
 img { max-width: 100%; height: auto; display: block; }
+picture { display: contents; }
 a { color: inherit; }
 h1, h2, h3 { line-height: 1.06; letter-spacing: -.03em; margin: 0; font-weight: 800; }
 p { margin: 0; }
@@ -294,6 +295,9 @@ html.theme-fade *:not(.theme-toggle, .theme-toggle *)::before {
 .blocks-right { right: -40px; top: 150px; width: min(24vw, 340px); animation: bob 7s ease-in-out infinite; }
 .blocks-left { left: 4%; top: 150px; width: min(13vw, 160px); animation: bob 6s ease-in-out -2s infinite; }
 @keyframes bob { 50% { translate: 0 -12px; } }
+
+/* site.js marks looping decorations that are off screen */
+.rest, .rest::after, .rest .blocks { animation-play-state: paused !important; }
 
 /* hero showreel */
 .reel {

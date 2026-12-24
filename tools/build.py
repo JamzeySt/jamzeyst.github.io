@@ -1,11 +1,26 @@
 ﻿"""Generates index.html and one page per asset. Edit the data below, then: python tools/build.py"""
-import hashlib, json, os
+import hashlib, json, math, os, re, sys
 from html import escape
 
 SITE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-VER = hashlib.sha1(b"".join(open(os.path.join(SITE, f), "rb").read()
-                            for f in ("css/style.css", "css/gate.css", "css/zenos.css", "js/site.js", "js/grid.js",
-                                      "js/gate.js", "js/zenos.js", "js/snow.js", "css/viewer.css", "js/viewer.js"))).hexdigest()[:8]
+sys.path.insert(0, os.path.join(SITE, "tools"))
+import minify
+
+# Seasonal: falling snow over the Jamzey St. pages, plus snow on the band and footer edges.
+# Visitors can switch it off with the snowflake button. Set False after the holidays and rebuild.
+SNOW = True
+
+# The pages load these small versions; edit the files they are made from. One script per kind of page saves requests.
+BUNDLES = {"css/style.min.css": ["css/style.css"], "css/gate.min.css": ["css/gate.css"], "css/zenos.min.css": ["css/zenos.css"],
+           "css/viewer.min.css": ["css/viewer.css"],
+           "js/app.min.js": ["js/site.js", "js/grid.js"] + (["js/snow.js"] if SNOW else []) + ["js/gate.js"],
+           "js/pz.min.js": ["js/site.js", "js/gate.js", "js/zenos.js"], "js/viewer.min.js": ["js/viewer.js"]}
+_all = b""
+for _out, _in in BUNDLES.items():
+    _text = "".join((minify.js if _out.endswith(".js") else minify.css)(open(os.path.join(SITE, f), encoding="utf-8").read()) for f in _in)
+    open(os.path.join(SITE, _out), "w", encoding="utf-8", newline="\n").write(_text)
+    _all += _text.encode()
+VER = hashlib.sha1(_all).hexdigest()[:8]
 
 
 # This repository is public and Git keeps every version for good: a model or texture source must never get in, not even once.
@@ -24,6 +39,37 @@ def img(path):
     return f"{path}?v={hashlib.sha1(open(full, 'rb').read()).hexdigest()[:8]}"
 
 
+WIDTHS = (320, 480, 640, 960, 1280, 1600, 1920)
+
+def avif(path, lo=0, hi=9999):
+    """[(width, url)] of the AVIF versions of a WebP picture (made by to_avif.py) between two widths."""
+    base = path[:-5]
+    found = [(w, f"{base}-{w}.avif") for w in WIDTHS if lo <= w <= hi and os.path.exists(os.path.join(SITE, f"{base}-{w}.avif"))]
+    # One address per file wherever it is used, or it would download twice. P_Zenos shots have plain addresses: gate.js has to
+    # know the first one without reading the page.
+    return [(w, u if "/pzenos/" in path else img(u)) for w, u in found]
+
+def srcset(path, lo=0, hi=9999):
+    return ", ".join(f"{u} {w}w" for w, u in avif(path, lo, hi))
+
+def picture(path, sizes, tag, need, lo=0, hi=9999, later=False):
+    """Offers the browser an AVIF in the size it shows; `tag` (the plain WebP image) is what older browsers use, and everyone
+    when there is no AVIF at least `need` pixels wide."""
+    ss = srcset(path, lo, hi) if avif(path, max(lo, need), hi) else ""
+    return f'<picture><source type="image/avif" {"data-" if later else ""}srcset="{ss}" sizes="{sizes}">{tag}</picture>' if ss else tag
+
+def largest(path):
+    """data-avif for a button that opens the full-size picture"""
+    a = avif(path, 1600)
+    return f' data-avif="{a[-1][1]}"' if a else ""
+
+# How wide pictures are shown, with room for the zoom on hover. The strip on the homepage asks for the same file as the
+# cards below it, so both use one download.
+CARD_SIZES = "(max-width: 720px) 100vw, (max-width: 1200px) 50vw, 600px"
+HERO_SIZES = "(max-width: 960px) 100vw, (max-width: 1200px) 54vw, 620px"
+TILE_SIZES = "(max-width: 720px) 50vw, (max-width: 960px) 33vw, (max-width: 1200px) 25vw, 306px"
+BIG_SIZES = "(max-width: 720px) 100vw, (max-width: 960px) 34vw, (max-width: 1200px) 50vw, 625px"
+
 URL = "https://jamzeyst.github.io/"
 STORE = "https://assetstore.unity.com/publishers/100637"
 YOUTUBE = "https://www.youtube.com/@Jamzey-Dev"
@@ -38,9 +84,6 @@ DISCORD = ""       # permanent invite, e.g. "https://discord.gg/xxxx"
 NEWSLETTER = ""    # signup page, e.g. "https://buttondown.com/jamzey"
 GOATCOUNTER = ""   # GoatCounter site code, e.g. "jamzey" for jamzey.goatcounter.com
 
-# Seasonal: falling snow over the Jamzey St. pages, plus snow on the band and footer edges.
-# Visitors can switch it off with the snowflake button. Set False after the holidays and rebuild.
-SNOW = True
 # The pill above the homepage headline: (label, text, link). Set to None to hide it.
 NEWS = ("Soon", "Downpour 2.0: a rainy roadside diner, weather zones and lens flares", "downpour.html")
 # Each asset's accent colour, used for card glows, feature markers and its page's hero light.
@@ -582,14 +625,19 @@ PZ_STATS = [("Unity 6", "Engine"), ("HDRP", "Pipeline"), ("Ray tracing", "Lighti
 def pz_img(n, thumb=False):
     return f"img/pzenos/{n:02d}{'_thumb' if thumb else ''}.webp"
 
+def _window_avif(n):
+    return f'data-avif="{srcset(pz_img(n), 640)}"' if avif(pz_img(n), 1920) else ""
+
 def letters(word, cls="pz-word"):
     """A word split into letters for staggered animation; screen readers get the whole word."""
     return (f'<span class="{cls}"><span class="pz-sr">{escape(word)}</span>' +
             "".join(f'<span aria-hidden="true" style="--i:{i}">{escape(c)}</span>' for i, c in enumerate(word)) +
             "</span>")
 
-_TICKS = "".join(f'<line x1="50" y1="5.5" x2="50" y2="{9.5 if i % 3 == 0 else 7.5}" transform="rotate({i * 10} 50 50)"/>'
-                 for i in range(36))
+def _at(r, deg):
+    return f"{50 + r * math.sin(math.radians(deg)):.2f} {50 - r * math.cos(math.radians(deg)):.2f}"
+
+_TICKS = '<path d="' + "".join(f"M{_at(44.5, i * 10)}L{_at(40.5 if i % 3 == 0 else 42.5, i * 10)}" for i in range(36)) + '"/>'
 EMBLEM = (
     '<svg class="pz-emblem" viewBox="0 0 100 100" aria-hidden="true" focusable="false">'
     '<circle class="pz-ring" cx="50" cy="50" r="46" transform="rotate(-90 50 50)"/>'
@@ -674,10 +722,10 @@ def head(title, desc, path="", image="", ld="", videos=False, robots="", css=())
 <link rel="dns-prefetch" href="https://i.ytimg.com">''' if videos else ""}
 <script>document.documentElement.classList.add("js");try{{if(localStorage.getItem("theme")==="dark"){{document.documentElement.dataset.theme="dark";document.querySelector('meta[name="theme-color"]').content="#141312"}}}}catch(e){{}}</script>
 <script>try{{if(sessionStorage.getItem("pz-nav")==="jamzey"&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("jz-arrive")}}catch(e){{}}</script>
-<link rel="icon" href="favicon.png">
+<link rel="icon" href="favicon-48.png" sizes="48x48" type="image/png">
 <link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/style.css?v={VER}">
-<link rel="stylesheet" href="css/gate.css?v={VER}">{"".join(f'{chr(10)}<link rel="stylesheet" href="css/{c}.css?v={VER}">' for c in css)}{chr(10) + ld if ld else ""}
+<link rel="stylesheet" href="css/style.min.css?v={VER}">
+<link rel="stylesheet" href="css/gate.min.css?v={VER}">{"".join(f'{chr(10)}<link rel="stylesheet" href="css/{c}.min.css?v={VER}">' for c in css)}{chr(10) + ld if ld else ""}
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -730,11 +778,8 @@ FOOT = f"""<footer>
   </div>
 </footer>
 <button class="to-top" type="button" aria-label="Back to top"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
-<script src="js/site.js?v={VER}"></script>
-<script src="js/grid.js?v={VER}"></script>{f'''
-<script src="js/snow.js?v={VER}"></script>''' if SNOW else ""}
 <template id="pz-gate-tpl">{gate()}</template>
-<script src="js/gate.js?v={VER}"></script>{f'''
+<script src="js/app.min.js?v={VER}"></script>{f'''
 <script data-goatcounter="https://{GOATCOUNTER}.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>''' if GOATCOUNTER else ""}
 </body>
 </html>
@@ -743,16 +788,17 @@ FOOT = f"""<footer>
 def video(vid, title, note):
     cap = f'<figcaption>{escape(title)}<small>{escape(note)}</small></figcaption>'
     if vid.endswith(".mp4"):
-        poster = img("img/" + vid.split("/")[1].replace("-trailer.mp4", "") + "/card.webp")
+        card_pic = "img/" + vid.split("/")[1].replace("-trailer.mp4", "") + "/card.webp"
+        poster = f'data-poster="{img(card_pic)}"' + (f' data-avif="{avif(card_pic)[-1][1]}"' if avif(card_pic) else "")
         return (f'<figure class="video"><div class="yt-frame"><video controls preload="none" playsinline '
-                f'poster="{poster}" aria-label="{escape(title)}"><source src="{vid}" type="video/mp4"></video></div>{cap}</figure>')
+                f'{poster} aria-label="{escape(title)}"><source src="{vid}" type="video/mp4"></video></div>{cap}</figure>')
     return (f'<figure class="video"><button class="yt" data-id="{vid}" aria-label="Play {escape(title)}">'
             f'<span class="play"></span></button>{cap}</figure>')
 
 def card(a, wide=False):
     ribbon = f'<span class="ribbon">Version {escape(a["version"])}</span>' if wide and a.get("version") else ""
     return f"""<a class="card{' wide' if wide else ''}" href="{a['slug']}.html"{accent(a)}>
-  <div class="shot">{f'<span class="status">{a["status"]}</span>' if a.get("status") else ""}<img src="{img(f"img/{a['slug']}/card.webp")}" alt="{a['name']}" loading="lazy" decoding="async" width="960" height="540"></div>
+  <div class="shot">{f'<span class="status">{a["status"]}</span>' if a.get("status") else ""}{picture(f"img/{a['slug']}/card.webp", CARD_SIZES if not wide else "(max-width: 960px) 100vw, 720px", f'''<img src="{img(f"img/{a['slug']}/card.webp")}" alt="{a['name']}" loading="lazy" decoding="async" width="960" height="540">''', 960)}</div>
   <div class="body">
     {ribbon}{chips(a)}
     <h3>{a['name']}</h3>
@@ -771,7 +817,7 @@ def doc_url(a):
 def doc_card(a):
     ver, pages = DOCS[a["slug"]]
     return f"""<a class="card" href="{doc_url(a)}" target="_blank" rel="noopener"{accent(a)}>
-  <div class="shot"><img src="{img(f"img/{a['slug']}/card.webp")}" alt="" loading="lazy" decoding="async" width="960" height="540"></div>
+  <div class="shot">{picture(f"img/{a['slug']}/card.webp", CARD_SIZES, f'''<img src="{img(f"img/{a['slug']}/card.webp")}" alt="" loading="lazy" decoding="async" width="960" height="540">''', 960)}</div>
   <div class="body">
     <h3>{a['name']}</h3>
     <span class="tag">{escape(a['sub'])}</span>
@@ -817,9 +863,10 @@ def reel():
     """The hero showreel: every asset's card image on a slow loop. The copy is hidden from screen readers."""
     def item(a, hidden):
         attrs = ' tabindex="-1" aria-hidden="true"' if hidden else ""
+        shot = (f'<img src="{img(f"img/{a["slug"]}/card.webp")}" alt="" width="960" height="540" decoding="async" draggable="false"'
+                f'{" loading=\"lazy\"" if hidden else ""}>')
         return (f'<a class="reel-item" href="{a["slug"]}.html" draggable="false"{accent(a)}{attrs}>'
-                f'<img src="{img(f"img/{a["slug"]}/card.webp")}" alt="" width="960" height="540" decoding="async" draggable="false"'
-                f'{" loading=\"lazy\"" if hidden else ""}>'
+                + picture(f"img/{a['slug']}/card.webp", CARD_SIZES, shot, 960) +
                 f'<span>{escape(a["name"])}<small>{escape(a["sub"])}</small></span></a>')
     return ('<div class="reel" role="region" aria-label="All assets. Drag or swipe to scroll."><div class="reel-track">' + "".join(item(a, False) for a in ASSETS) +
             "".join(item(a, True) for a in ASSETS) + "</div></div>")
@@ -877,7 +924,7 @@ def index():
 <section id="pzenos" class="pz-portal">
   <div class="wrap" data-anim="up">
     <a class="pz-portal-link" href="pzenos.html" data-zenos>
-      <span class="pz-portal-bg"><img src="{pz_img(19)}" alt="" loading="lazy" decoding="async" width="1920" height="1080"></span>
+      <span class="pz-portal-bg">{picture(pz_img(19), "(max-width: 720px) 690px, (max-width: 1200px) 102vw, 1240px", need=1920, tag=f'''<img src="{pz_img(19)}" alt="" loading="lazy" decoding="async" width="1920" height="1080">''')}</span>
       <span class="pz-portal-in">
         {EMBLEM}
         <span class="pz-portal-kicker">Where it all began</span>
@@ -1107,12 +1154,13 @@ def product(a):
     gal = a["gallery"]
     bigs = {round(i * len(gal) / max(len(gal) % 4, 1)) for i in range(len(gal) % 4)}   # 2x2 tiles that make the grid come out even
     tiles = "".join(
-        f'<button class="{"big" if n in bigs else ""}{" whole" if opt else ""}" data-full="{img(f"img/{a["slug"]}/{f}.webp")}">'
+        f'<button class="{"big" if n in bigs else ""}{" whole" if opt else ""}" data-full="{img(f"img/{a["slug"]}/{f}.webp")}"{largest(f"img/{a["slug"]}/{f}.webp")}>'
+        + picture(f"img/{a['slug']}/{f}.webp", BIG_SIZES if n in bigs else TILE_SIZES,
         f'<img src="{img(f"img/{a["slug"]}/{f}_thumb.webp")}"'
         + (f' srcset="{img(f"img/{a["slug"]}/{f}_thumb.webp")} 640w, {img(f"img/{a["slug"]}/{f}.webp")} 1600w"'
            ' sizes="(max-width: 720px) 100vw, (max-width: 960px) 33vw, 580px"' if n in bigs else "")
-        + f' alt="{escape(alt)}" loading="lazy" decoding="async" width="640" height="360">'
-          f'<span class="cap" aria-hidden="true">{escape(alt)}</span></button>'
+        + f' alt="{escape(alt)}" loading="lazy" decoding="async" width="640" height="360">', need=1280 if n in bigs else 640, hi=1600 if n in bigs else 640)
+        + f'<span class="cap" aria-hidden="true">{escape(alt)}</span></button>'
         for n, (f, alt, *opt) in enumerate(gal))
     store_small = (f'<a class="btn btn-primary btn-small" href="{a["store"]}" target="_blank" rel="noopener">Get {escape(a["name"])}</a>'
                    if a["store"] else "")
@@ -1148,7 +1196,7 @@ def product(a):
         {ext(doc_url(a), "Documentation", "btn btn-ghost")}
       </div>
     </div>
-    <div class="shot tilt"><img src="{img(f"img/{a['slug']}/{a.get('hero', a['gallery'][0][0])}.webp")}" alt="{escape(a['name'] + ' – ' + a['sub'])}" width="1600" height="900" fetchpriority="high" decoding="async"></div>
+    <div class="shot tilt">{picture(f"img/{a['slug']}/{a.get('hero', a['gallery'][0][0])}.webp", HERO_SIZES, need=960 if a.get('hero') == 'card' else 1280, tag=f'''<img src="{img(f"img/{a['slug']}/{a.get('hero', a['gallery'][0][0])}.webp")}" alt="{escape(a['name'] + ' – ' + a['sub'])}" width="1600" height="900" fetchpriority="high" decoding="async">''', lo=640)}</div>
   </div>
 </section>
 
@@ -1218,16 +1266,17 @@ def product(a):
   <button class="lb-btn lb-next" aria-label="Next">›</button>
   <button class="lb-btn lb-close" aria-label="Close">✕</button>
 </dialog>
-""" + (FOOT.replace("</body>", f'<script src="js/viewer.js?v={VER}"></script>\n</body>') if "spin" in a else FOOT)
+""" + (FOOT.replace("</body>", f'<script src="js/viewer.min.js?v={VER}"></script>\n</body>') if "spin" in a else FOOT)
 
 def zenos():
     title = f"P_Zenos · {PZ_SLOGAN} · Jamzey St."
     desc = ("P_Zenos is a cinematic third-person action-adventure in development in Unity 6 with HDRP and ray "
             "tracing, and the project Jamzey St. began with. Devlogs and updates on Patreon.")
     pad = lambda n: f"{n:02d}"
-    first, rest = ' class="on" fetchpriority="high"', ' loading="lazy"'
+    # Only the first slide loads with the page; zenos.js fetches each of the others just before its turn.
     slides = "".join(
-        f'<img src="{pz_img(n)}" alt="{escape(PZ_SHOTS[n])}" width="1920" height="1080" decoding="async"{first if i == 0 else rest}>'
+        picture(pz_img(n), "100vw", f'<img {"src" if i == 0 else "data-src"}="{pz_img(n)}" alt="{escape(PZ_SHOTS[n])}" width="1920" height="1080" decoding="async"'
+                f'{" class=\"on\" fetchpriority=\"high\"" if i == 0 else ""}>', need=1920, lo=1920, later=i > 0)
         for i, n in enumerate(PZ_HERO))
     dots = "".join(f'<button type="button" aria-label="Show shot {i + 1}"></button>' for i in range(len(PZ_HERO)))
     tabs = "".join(
@@ -1238,20 +1287,20 @@ def zenos():
 <div class="pz-window" id="win-{w}" role="tabpanel" aria-labelledby="tab-{w}"{"" if i == 0 else " hidden"}>
   <div class="pz-bar"><i></i><i></i><i></i><b>P_Zenos</b> / {escape(t)}<span class="rec">Live in Unity</span></div>
   <div class="pz-win-body">
-    <figure class="pz-view"><img src="{pz_img(shots[0])}" alt="{escape(PZ_SHOTS[shots[0]])}" width="1920" height="1080" loading="lazy" decoding="async"></figure>
+    <figure class="pz-view">{picture(pz_img(shots[0]), "(max-width: 960px) 100vw, 920px", need=1920, tag=f'''<img src="{pz_img(shots[0])}" alt="{escape(PZ_SHOTS[shots[0]])}" width="1920" height="1080" loading="lazy" decoding="async">''', lo=640)}</figure>
     <div class="pz-side">
       <span class="pz-count">01 / {pad(len(shots))}</span>
       <h3>{escape(h)}</h3>
       <p>{escape(text)}</p>
-      <div class="pz-thumbs">{"".join(f'<button type="button" data-full="{pz_img(n)}" aria-pressed="{"true" if j == 0 else "false"}" aria-label="{escape(PZ_SHOTS[n])}"><img src="{pz_img(n, True)}" alt="{escape(PZ_SHOTS[n])}" width="640" height="360" loading="lazy" decoding="async"></button>' for j, n in enumerate(shots))}</div>
+      <div class="pz-thumbs">{"".join(f'<button type="button" data-full="{pz_img(n)}" {_window_avif(n)} aria-pressed="{"true" if j == 0 else "false"}" aria-label="{escape(PZ_SHOTS[n])}">{picture(pz_img(n), "102px", need=320, tag=f'''<img src="{pz_img(n, True)}" alt="{escape(PZ_SHOTS[n])}" width="640" height="360" loading="lazy" decoding="async">''', hi=640)}</button>' for j, n in enumerate(shots))}</div>
     </div>
   </div>
 </div>""" for i, (w, t, h, text, shots) in enumerate(PZ_WINDOWS))
     if PZ_VIDEOS:
         videos = f'<div class="pz-videos">{"".join(video(*v) for v in PZ_VIDEOS)}</div>'
     else:
-        on = ' class="on"'
-        soon = "".join(f'<img src="{pz_img(n)}" alt="" width="1920" height="1080" loading="lazy" decoding="async"{on if i == 0 else ""}>'
+        soon = "".join(picture(pz_img(n), "(max-width: 760px) 200vw, 1190px",
+                               f'<img {"src" if i == 0 else "data-src"}="{pz_img(n)}" alt="" width="1920" height="1080" decoding="async"{" loading=\"lazy\" class=\"on\"" if i == 0 else ""}>', need=1920, lo=960, later=i > 0)
                        for i, n in enumerate([27, 19, 11, 24, 14]))
         videos = f"""<div class="pz-window pz-soon">
   <div class="pz-bar"><i></i><i></i><i></i><b>P_Zenos</b> / Devlog 01<span class="rec">In the edit</span></div>
@@ -1264,8 +1313,10 @@ def zenos():
   </figure>
 </div>"""
     gallery = "".join(
-        f'<button type="button" class="{"big" if n in PZ_BIG else ""}" data-full="{pz_img(n)}" data-n="{pad(n)}">'
-        f'<img src="{pz_img(n, n not in PZ_BIG)}" alt="{escape(PZ_SHOTS[n])}" loading="lazy" decoding="async" width="{1920 if n in PZ_BIG else 640}" height="{1080 if n in PZ_BIG else 360}"></button>'
+        f'<button type="button" class="{"big" if n in PZ_BIG else ""}" data-full="{pz_img(n)}"{largest(pz_img(n))} data-n="{pad(n)}">'
+        + picture(pz_img(n), BIG_SIZES if n in PZ_BIG else TILE_SIZES,
+                  f'<img src="{pz_img(n, n not in PZ_BIG)}" alt="{escape(PZ_SHOTS[n])}" loading="lazy" decoding="async" width="{1920 if n in PZ_BIG else 640}" height="{1080 if n in PZ_BIG else 360}">', need=1920 if n in PZ_BIG else 640, hi=1920 if n in PZ_BIG else 640)
+        + "</button>"
         for n in sorted(PZ_SHOTS))
     stats = "".join(f"<div><b>{escape(v)}</b><span>{escape(k)}</span></div>" for v, k in PZ_STATS)
     return f"""<!doctype html>
@@ -1284,11 +1335,11 @@ def zenos():
 <meta property="og:image" content="{URL}img/pzenos/card.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#03141A">
-<link rel="icon" href="favicon.png">
+<link rel="icon" href="favicon-48.png" sizes="48x48" type="image/png">
 <link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="{pz_img(PZ_HERO[0])}" as="image" fetchpriority="high">
-<link rel="stylesheet" href="css/gate.css?v={VER}">
-<link rel="stylesheet" href="css/zenos.css?v={VER}">
+<link rel="preload" href="{avif(pz_img(PZ_HERO[0]), 1920)[0][1]}" as="image" type="image/avif" fetchpriority="high">
+<link rel="stylesheet" href="css/gate.min.css?v={VER}">
+<link rel="stylesheet" href="css/zenos.min.css?v={VER}">
 </head>
 <body class="pz">
 {gate("full")}
@@ -1335,7 +1386,7 @@ def zenos():
         development, and you can follow every step of it on Patreon.</p>
       <div class="pz-stats">{stats}</div>
     </div>
-    <figure class="pz-frame" data-reveal><img src="{pz_img(PZ_STORY_SHOT)}" alt="{escape(PZ_SHOTS[PZ_STORY_SHOT])}" width="1920" height="1080" loading="lazy" decoding="async"><figcaption>P_Zenos · {escape(PZ_SHOTS[PZ_STORY_SHOT])}</figcaption></figure>
+    <figure class="pz-frame" data-reveal>{picture(pz_img(PZ_STORY_SHOT), "(max-width: 960px) 116vw, 1070px", need=1920, tag=f'''<img src="{pz_img(PZ_STORY_SHOT)}" alt="{escape(PZ_SHOTS[PZ_STORY_SHOT])}" width="1920" height="1080" loading="lazy" decoding="async">''', lo=640)}<figcaption>P_Zenos · {escape(PZ_SHOTS[PZ_STORY_SHOT])}</figcaption></figure>
   </div>
 </section>
 
@@ -1398,15 +1449,17 @@ def zenos():
     <p class="fine">© 2026 Jamzey St. All screenshots are real-time captures from P_Zenos in development. Unity is a trademark of Unity Technologies; this site is not affiliated with Unity.</p>
   </div>
 </footer>
-<script src="js/site.js?v={VER}"></script>
-<script src="js/gate.js?v={VER}"></script>
-<script src="js/zenos.js?v={VER}"></script>{f'''
+<script src="js/pz.min.js?v={VER}"></script>{f'''
 <script data-goatcounter="https://{GOATCOUNTER}.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>''' if GOATCOUNTER else ""}
 </body>
 </html>
 """
 
+assert PZ_HERO[0] == 5, "js/gate.js fetches P_Zenos shot 05 ahead of time: change it there too"
+
 def write(name, html):
+    if name.endswith(".html"):
+        html = re.sub(r"\n[ \t]+", "\n", re.sub(r"\n\s*\n", "\n", html))    # indentation is for this file, not for the visitor
     open(os.path.join(SITE, name), "w", encoding="utf-8", newline="\n").write(html)
 
 def not_found():
