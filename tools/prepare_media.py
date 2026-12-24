@@ -61,12 +61,19 @@ GALLERY = {
         ("Crimson/StoreMedia/KeyImages/Cover_1950x1300.png", "cover"), "01_Hero", "02_Live_Splash", "03_Characters",
         "04_Marks", "05_Pools", "06_Arteries", "07_Drying", "08_Washing", "09_Presets", "10_Gore_Levels",
         "11_Any_Material", "12_HDRP_And_URP", "13_Shooting_Range", "14_Tools", "15_Features", "16_Scripting"]),
+    # StoreImages_v2 only (older sets show the old bolt handles); no 20_texture_maps here, because it shows the texture sheets.
+    "assault-rifles": ("WeaponShowcase/StoreImages_v2", ".png", [
+        ("WeaponShowcase/KeyImages_v2/C_workshop_cover_1950x1300.png", "cover"), "01_five_rifles", "02_take_apart", "03_workshop",
+        "04_controls", "05_moving_parts", "06_zr15", "07_zk12", "08_zn2", "09_zk47", "10_zr7", "11_finishes", "15_part_names",
+        "16_part_focus", "17_lamp_page", "22_hdrp_urp", "23_workshop_line_up"]),
 }
-CARD = {"crimson": "Crimson/StoreMedia/KeyImages/YouTube_Thumbnail_1280x720.png",
+CARD = {"assault-rifles": "WeaponShowcase/KeyImages_v2/C_workshop_youtube_1280x720.png",
+        "crimson": "Crimson/StoreMedia/KeyImages/YouTube_Thumbnail_1280x720.png",
         "editor-customizer": "Editor Customizer/StoreMedia_v5/KeyImages/YouTube_Thumbnail_v5_1280x720.png",
         "downpour": "Downpour/v20_media/StoreMedia/KeyImages/YouTube_Thumbnail_1280x720.png",
         "frostfall": F2 + "A_replaces_old/key_images/Fab_Thumbnail_1920x1080.jpg"}
-HERO = {"frostfall": F2 + "A_replaces_old/key_images/Fab_Thumbnail_1920x1080.jpg",
+HERO = {"assault-rifles": "WeaponShowcase/KeyImages_v2/C_workshop_youtube_1280x720.png",
+        "frostfall": F2 + "A_replaces_old/key_images/Fab_Thumbnail_1920x1080.jpg",
         "downpour": "Downpour/v20_media/StoreMedia/JPG_4K/01_Hero.jpg"}
 
 args = sys.argv[1:]
@@ -105,6 +112,9 @@ for slug, (folder, ext, picks) in GALLERY.items():
     save(Image.open(f"{MEDIA}/{card}"), f"{SITE}/img/{slug}/card.jpg", 960, 86 if slug in CARD or card.endswith(".png") else 82)
     if slug in HERO:
         save(Image.open(f"{MEDIA}/{HERO[slug]}"), f"{SITE}/img/{slug}/thumbnail.jpg", 1600, 86)
+
+if not ONLY or "assault-rifles" in ONLY:
+    save(Image.open(f"{MEDIA}/WeaponShowcase/KeyImages_v2/C_workshop_social_1200x630.png"), f"{SITE}/img/assault-rifles/social.jpg", 1200, 88)
 
 if not LOGO:
     print("media ok (logo, social image and favicon unchanged)")

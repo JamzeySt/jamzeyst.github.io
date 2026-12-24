@@ -1,0 +1,4 @@
+# Viewer files and pictures are binary: Git must never touch their bytes
+*.pack binary
+*.webp binary
+*.pdf binary

@@ -5,7 +5,15 @@ from html import escape
 SITE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 VER = hashlib.sha1(b"".join(open(os.path.join(SITE, f), "rb").read()
                             for f in ("css/style.css", "css/gate.css", "css/zenos.css", "js/site.js", "js/grid.js",
-                                      "js/gate.js", "js/zenos.js", "js/snow.js"))).hexdigest()[:8]
+                                      "js/gate.js", "js/zenos.js", "js/snow.js", "css/viewer.css", "js/viewer.js"))).hexdigest()[:8]
+
+
+# This repository is public and Git keeps every version for good: a model or texture source must never get in, not even once.
+# .gitignore blocks these too. The viewer (spin/) holds rendered pictures only.
+NEVER = (".fbx", ".glb", ".gltf", ".obj", ".blend", ".blend1", ".stl", ".ply", ".usd", ".usda", ".usdc", ".usdz", ".dae", ".abc", ".3ds", ".max", ".ma", ".mb",
+         ".unitypackage", ".prefab", ".mat", ".asset", ".tga", ".exr", ".psd", ".tif", ".tiff", ".spp", ".sbsar", ".zip", ".rar", ".7z")
+_bad = [os.path.join(r, f) for r, d, fs in os.walk(SITE) if ".git" not in r.split(os.sep) for f in fs if f.lower().endswith(NEVER)]
+assert not _bad, f"model or source files must not be in the public site folder: {_bad}"
 
 
 def img(path):
@@ -37,11 +45,12 @@ SNOW = True
 NEWS = ("Soon", "Downpour 2.0: a rainy roadside diner, weather zones and lens flares", "downpour.html")
 # Each asset's accent colour, used for card glows, feature markers and its page's hero light.
 ACCENT = {"frostfall": "#7DB9E8", "downpour": "#3FA7B5", "carve": "#B8925A", "scorch": "#E25E22",
-          "editor-customizer": "#8B6CF0", "daybreak": "#E36F86", "crimson": "#B3202C"}
+          "editor-customizer": "#8B6CF0", "daybreak": "#E36F86", "crimson": "#B3202C", "assault-rifles": "#E8962E"}
 
 # Every asset here has its manual at docs/<slug>.pdf (manual version, pages). Store pages link to these addresses: keep them.
 DOCS = {"frostfall": ("2.0.0", 21), "downpour": ("2.0.0", 41), "carve": ("1.1.0", 36), "scorch": ("2.0.0", 22),
-        "editor-customizer": ("2.0.0", 30), "daybreak": ("1.5b", 23), "crimson": ("1.0.0", 20)}
+        "editor-customizer": ("2.0.0", 30), "daybreak": ("1.5b", 23), "crimson": ("1.0.0", 20),
+        "assault-rifles": ("1.0.0", 16)}
 
 def ext(href, text, cls=""):
     c = f' class="{cls}"' if cls else ""
@@ -476,6 +485,63 @@ ASSETS = [
                ("Version", "1.0"), ("Demo scenes", "Crime scene, Shooting Range, Showcase, Review & Minimal"),
                ("Manual", "20-page PDF")],
     ),
+    dict(
+        # Not on the store yet: store="" shows "Coming soon". When it is live, fill in the address and drop status=.
+        # Texts follow Publishing/WeaponShowcase/SellingPoints.md ("Do not claim"). No price here until it is confirmed.
+        slug="assault-rifles", name="Assault Rifles Pack", sub="FPS Weapons for HDRP & URP",
+        store="", version="1.0", status="Coming soon", hero="thumbnail", social="social",
+        pipelines=["HDRP", "URP"],
+        tag="Five assault rifles you can take apart, piece by piece, and a workshop scene to show them in.",
+        lead="Bolts slide, triggers pull, magazines drop, sights fold and covers open. Every moving piece is its own "
+             "object, so you can pose it, script it or animate it your way. Five rifles, 165 separate parts, 15 "
+             "finishes and 4K textures, for HDRP and URP.",
+        videos=[],
+        spin=[
+            dict(id="zr15", name="ZR-15", finish="Tan", about="A compact 5.56 carbine with a slotted handguard, folding sights and an adjustable stock.",
+                 facts=[("Separate parts", "28"), ("Moving controls", "10"), ("Length", "817 mm"), ("Finishes", "Tan, Black, Olive")]),
+            dict(id="zk12", name="ZK-12", finish="Plum", about="A 5.45 rifle with a folding stock and a railed top cover that hinges open.",
+                 facts=[("Separate parts", "31"), ("Moving controls", "12"), ("Length", "910 mm"), ("Finishes", "Black, Tan, Olive, Plum")]),
+            dict(id="zn2", name="ZN-2", finish="Olive", about="A 5.56 carbine with a folding stock and an adjustable gas regulator.",
+                 facts=[("Separate parts", "35"), ("Moving controls", "15"), ("Length", "816 mm"), ("Finishes", "Black, Tan, Olive")]),
+            dict(id="zk47", name="ZK-47", finish="Walnut", about="A classic 7.62 rifle with wooden furniture and a curved steel magazine.",
+                 facts=[("Separate parts", "35"), ("Moving controls", "14"), ("Length", "880 mm"), ("Finishes", "Walnut, Birch")]),
+            dict(id="zr7", name="ZR-7", finish="Black", about="A 5.56 rifle with a removable lower handguard and a sliding stock.",
+                 facts=[("Separate parts", "36"), ("Moving controls", "17"), ("Length", "886 mm"), ("Finishes", "Black, Tan, Olive")]),
+        ],
+        features=[
+            ("Every rifle comes apart", ["165 separate, named parts across the five rifles",
+                                         "Pull a whole rifle apart with one slider",
+                                         "Hide or show any part by name"]),
+            ("Every control moves", ["68 moving controls: bolts, triggers, hammers, magazines, sights, selectors and more",
+                                     "Fire one, fire a burst, rack and reload on every rifle",
+                                     "Folding stocks on the ZK-12 and ZN-2; covers that open on the ZK-12 and ZK-47"]),
+            ("Holds up close", ["4K Base Color, Normal and Mask Map textures",
+                                "15 finishes: tan, black, olive and plum, plus walnut and birch on the ZK-47",
+                                "Fictional names and markings throughout"]),
+            ("Ready to place", ["15 prefabs, one for each finish",
+                                "Four levels of detail on every rifle",
+                                "One script per rifle with a slider for every moving part, and calls such as Fire, Charge and Reload"]),
+            ("A workshop to show them in", ["Look, Take apart, Action and Light: four pages in one interactive scene",
+                                            "Turn the rifle, pull parts and aim the bench lamp with the mouse",
+                                            "A menu command adds your own weapon to the workshop"]),
+            ("Good to know", ["The actions are scripted: no animation clips, arms, sounds, muzzle effects or attachments",
+                              "Parts are made for their own rifle and do not swap between rifles",
+                              "Prefabs have no colliders, so you add the shape your game needs"]),
+        ],
+        gallery=[("cover", "Assault Rifles Pack cover: five rifles standing on a workbench", "whole"),
+                 ("01_five_rifles", "Five assault rifles in one pack"), ("02_take_apart", "Every rifle comes apart into its separate parts"),
+                 ("03_workshop", "The interactive workshop"), ("04_controls", "Every control responds"),
+                 ("05_moving_parts", "Moving parts up close"), ("06_zr15", "ZR-15"), ("07_zk12", "ZK-12"), ("08_zn2", "ZN-2"),
+                 ("09_zk47", "ZK-47"), ("10_zr7", "ZR-7"), ("11_finishes", "All 15 finishes"),
+                 ("15_part_names", "Take apart: every part with its name"), ("16_part_focus", "A closer look at one part"),
+                 ("17_lamp_page", "Aim the bench lamp"), ("22_hdrp_urp", "The same workshop in HDRP and URP"),
+                 ("23_workshop_line_up", "The five rifles in the workshop")],
+        specs=[("Unity", "Unity 6"), ("Render pipelines", "HDRP & URP (no Built-in)"), ("Dependency", "Input System"),
+               ("Contents", "5 rifles, 15 prefabs, 165 parts"), ("Textures", "4096 x 4096, PBR metallic"), ("Demo scene", "Weapon Showcase workshop")],
+        note="Original designs with fictional names and markings. Not affiliated with, endorsed by or licensed by any firearm "
+             "manufacturer. Studio images and the 3D viewer show renders of the included models and textures; workshop "
+             "images are captured in Unity.",
+    ),
 ]
 
 UPCOMING = [
@@ -586,7 +652,7 @@ def crumbs(name, path):
         {"@type": "ListItem", "position": 1, "name": "Jamzey St.", "item": URL},
         {"@type": "ListItem", "position": 2, "name": name, "item": URL + path}]}
 
-def head(title, desc, path="", image="", ld="", videos=False, robots=""):
+def head(title, desc, path="", image="", ld="", videos=False, robots="", css=()):
     return f"""<!doctype html>
 <html lang="en"{' class="festive"' if SNOW else ""}>
 <head>
@@ -611,7 +677,7 @@ def head(title, desc, path="", image="", ld="", videos=False, robots=""):
 <link rel="icon" href="favicon.png">
 <link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/style.css?v={VER}">
-<link rel="stylesheet" href="css/gate.css?v={VER}">{chr(10) + ld if ld else ""}
+<link rel="stylesheet" href="css/gate.css?v={VER}">{"".join(f'{chr(10)}<link rel="stylesheet" href="css/{c}.css?v={VER}">' for c in css)}{chr(10) + ld if ld else ""}
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -995,6 +1061,47 @@ def work():
 """ + FOOT
 
 
+_ICON = {"left": "M15 5l-7 7 7 7", "right": "M9 5l7 7-7 7", "up": "M5 15l7-7 7 7", "down": "M5 9l7 7 7-7", "out": "M5 12h14", "in": "M12 5v14M5 12h14",
+         "reset": "M4 12a8 8 0 1 0 2.6-5.9M4 4v4.5h4.5"}
+_LABEL = {"left": "Turn left", "right": "Turn right", "up": "See more from below", "down": "See more from above", "out": "Zoom out", "in": "Zoom in", "reset": "Reset the view"}
+
+def spin_viewer(a):
+    """The model viewer. It gets flat pictures only (tools outside this repository render and pack them), never a mesh or a texture."""
+    parts = ["r0", "r1", "r2", "r3", "r4", "apart"]
+    data = [{"name": m["name"], "about": m["about"], "facts": m["facts"], "alt": f"{m['name']} in the {m['finish']} finish",
+             "poster": img(f"spin/{m['id']}/poster.webp"), "files": {p: img(f"spin/{m['id']}/{p}.pack") for p in parts}} for m in a["spin"]]
+    tabs = "".join(f'<button class="v-tab" type="button" aria-pressed="{"true" if i == 0 else "false"}"><img src="{img(f"spin/{m["id"]}/thumb.webp")}" alt="" '
+                   f'width="320" height="180" loading="lazy" decoding="async" draggable="false"><span>{escape(m["name"])}</span></button>' for i, m in enumerate(a["spin"]))
+    btns = "".join(f'<button type="button" data-do="{k}" aria-label="{_LABEL[k]}" title="{_LABEL[k]}"{" disabled" if k == "out" else ""}>'
+                   f'<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="{d}"/></svg></button>' for k, d in _ICON.items())
+    first = data[0]
+    return f"""<section id="viewer" class="dark">
+  <div class="wrap">
+    <div class="sec-head" data-anim="up"><div><div class="kicker">3D viewer</div><h2>Turn them <em>around</em></h2></div><p>Pick a rifle, drag to turn it, and pull the slider to take it apart.</p></div>
+    <div class="viewer">
+      <div class="v-tabs">{tabs}</div>
+      <div class="v-stage" tabindex="0" role="application" aria-label="{escape(first["name"])}. Drag, or use the arrow keys, to turn it.">
+        <img class="v-poster" src="{first["poster"]}" alt="{escape(first["alt"])}" width="1600" height="900" loading="lazy" decoding="async" draggable="false">
+        <canvas width="1600" height="900" aria-hidden="true"></canvas>
+        <div class="v-load" aria-hidden="true"></div>
+        <p class="v-fail" role="status">The views could not be loaded. Check your connection and pick the rifle again.</p>
+        <p class="v-hint" data-text="Drag to turn · double-click to zoom">Drag to turn · double-click to zoom</p>
+      </div>
+      <div class="v-bar">
+        <div class="v-btns">{btns}</div>
+        <div class="v-apart"><button type="button">Take apart</button><input type="range" min="0" max="23" step="1" value="0" aria-label="Take apart"></div>
+      </div>
+      <div class="v-info">
+        <div><h3 class="v-name">{escape(first["name"])}</h3><p class="v-about">{escape(first["about"])}</p></div>
+        <dl class="v-facts">{"".join(f"<div><dt>{escape(k)}</dt><dd>{escape(v)}</dd></div>" for k, v in first["facts"])}</dl>
+      </div>
+      <p class="v-note">These are rendered views of the models in the pack. © 2026 Jamzey St. All rights reserved: no copying, reuse, 3D reconstruction or AI training.</p>
+      <script type="application/json">{json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")}</script>
+    </div>
+  </div>
+</section>
+"""
+
 def product(a):
     others = [o for o in ASSETS if o is not a]
     gal = a["gallery"]
@@ -1015,6 +1122,8 @@ def product(a):
            "image": f"{URL}img/{a['slug']}/card.jpg", "softwareVersion": a["version"],
            "softwareRequirements": "Unity " + dict(a["specs"]).get("Unity", "6"),
            "publisher": {"@id": URL + "#org"}, "author": {"@id": URL + "#org"}}
+    if "spin" in a:
+        app["softwareRequirements"] = "Unity 6"
     if a["store"]:
         app["installUrl"] = a["store"]
     if a.get("social"):
@@ -1022,7 +1131,7 @@ def product(a):
     vids = a["videos"]
     return head(f"{a['name']} · {a['sub']} · Jamzey St.", clip(a["tag"] + " " + a["lead"]),
                 f"{a['slug']}.html", image=f"{a['slug']}/{a['social']}" if a.get("social") else "", ld=jsonld(ORG, app, crumbs(a["name"], f"{a['slug']}.html")),
-                videos=any(not v[0].endswith(".mp4") for v in a["videos"])) + f"""
+                videos=any(not v[0].endswith(".mp4") for v in a["videos"]), css=("viewer",) if "spin" in a else ()) + f"""
 <main id="main"{accent(a)}>
 <section class="p-hero">
   <div class="wrap">
@@ -1035,7 +1144,7 @@ def product(a):
       <div class="cta">
         {store_button(a, "Get it on the Asset Store")}
         {ext(a["demo"], a.get("demo_label", "Try the free demo"), "btn btn-ghost") if a.get("demo") else ""}
-        {'<a class="btn btn-ghost" href="#video">Watch the trailer</a>' if vids else ""}
+        {'<a class="btn btn-ghost" href="#viewer">Open the 3D viewer</a>' if "spin" in a else ""}{'<a class="btn btn-ghost" href="#video">Watch the trailer</a>' if vids else ""}
         {ext(doc_url(a), "Documentation", "btn btn-ghost")}
       </div>
     </div>
@@ -1046,12 +1155,12 @@ def product(a):
 <nav class="p-nav" aria-label="On this page">
   <div class="wrap">
     <b>{escape(a['name'])}</b>
-    {'<a href="#video">Video</a>' if vids else ""}<a href="#features">Features</a><a href="#gallery">Gallery</a><a href="#specs">Requirements</a>{ext(doc_url(a), "Documentation")}
+    {'<a href="#viewer">3D viewer</a>' if "spin" in a else ""}{'<a href="#video">Video</a>' if vids else ""}<a href="#features">Features</a><a href="#gallery">Gallery</a><a href="#specs">Requirements</a>{ext(doc_url(a), "Documentation")}
     {store_small}
   </div>
 </nav>
 
-{f"""<section id="video" class="dark">
+{spin_viewer(a) if "spin" in a else ""}{f"""<section id="video" class="dark">
   <div class="wrap">
     <div class="sec-head" data-anim="up"><div><div class="kicker">Video</div><h2>{a['name']} <em>in motion</em></h2></div></div>
     <div class="videos{' one' if len(vids) == 1 else ''}" data-anim="stagger">
@@ -1083,7 +1192,8 @@ def product(a):
     <div class="sec-head" data-anim="up"><div><div class="kicker">Technical details</div><h2>Requirements</h2></div></div>
     <dl class="specs" data-anim="stagger">
 {"".join(f'<div><dt>{escape(k)}</dt><dd>{escape(v)}</dd></div>' for k, v in a['specs'])}
-    </dl>
+    </dl>{f"""
+    <p class="p-note">{escape(a['note'])}</p>""" if a.get("note") else ""}
     <div class="p-cta" data-anim="up">
       <div><h3>{escape(a['name'])}</h3><p>{escape(a['tag'])}</p></div>
       <div class="row">{store_button(a, f"View {a['name']} on the Asset Store")}{ext(a["demo"], a.get("demo_label", "Try the free demo"), "btn btn-ghost") if a.get("demo") else ""}{ext(doc_url(a), "Read the manual", "btn btn-ghost")}</div>
@@ -1108,7 +1218,7 @@ def product(a):
   <button class="lb-btn lb-next" aria-label="Next">›</button>
   <button class="lb-btn lb-close" aria-label="Close">✕</button>
 </dialog>
-""" + FOOT
+""" + (FOOT.replace("</body>", f'<script src="js/viewer.js?v={VER}"></script>\n</body>') if "spin" in a else FOOT)
 
 def zenos():
     title = f"P_Zenos · {PZ_SLOGAN} · Jamzey St."
@@ -1331,5 +1441,5 @@ write("work.html", work())
 write("documentation.html", documentation())
 write("404.html", not_found())
 write("sitemap.xml", sitemap())
-write("robots.txt", f"User-agent: *\nAllow: /\n\nSitemap: {URL}sitemap.xml\n")
+write("robots.txt", f"User-agent: *\nAllow: /\nDisallow: /spin/\n\nSitemap: {URL}sitemap.xml\n")
 print("built", 5 + len(ASSETS), "pages, sitemap.xml and robots.txt")

@@ -18,3 +18,9 @@ The old address, https://0jamzey0.github.io/, forwards every page here.
 - Every asset's manual is at `docs/<slug>.pdf`, listed on `documentation.html` and linked from its page. When an asset or its
   manual changes, replace the PDF and update `DOCS` in `build.py`. The Unity Asset Store pages link to these addresses: never
   rename them.
+- **Model viewer** (`js/viewer.js`, `css/viewer.css`, `spin/`): it plays pictures rendered beforehand. A browser that can draw a
+  mesh can also save it, so no mesh or texture map is ever put here. To add a model, give its entry in `build.py` a `spin` list and
+  put its files in `spin/<id>/`: `r0` to `r4.pack` (48 directions at 5 heights), `apart.pack` (24 steps), `poster.webp`, `thumb.webp`.
+  The scripts that render and pack them stay outside this repository, next to the models.
+- **Never commit a model, texture source or Unity package.** This repository is public and Git keeps every version for good.
+  `.gitignore` blocks those file types, and `build.py` stops if it finds one in the folder.

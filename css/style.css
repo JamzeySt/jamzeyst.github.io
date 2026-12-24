@@ -761,3 +761,4 @@ dialog.lightbox p { color: #ddd; text-align: center; margin-top: 14px; font-size
   * { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
   .reel:not(.live) { overflow-x: auto; }
 }
+.p-note { margin-top: 22px; color: var(--muted); font-size: 14px; max-width: 86ch; }
