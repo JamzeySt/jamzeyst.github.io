@@ -477,7 +477,7 @@ ASSETS = [
     dict(
         # social = the link-preview image (img/crimson/social.jpg).
         slug="crimson", name="Crimson", sub="Volumetric Blood for HDRP & URP",
-        store="https://assetstore.unity.com/packages/slug/435048", version="1.0", hero="card", social="social",
+        store="https://assetstore.unity.com/packages/slug/435048", demo="https://jamzey.itch.io/crimson", version="1.0", hero="card", social="social",
         pipelines=["HDRP", "URP"],
         tag="Blood that behaves like a liquid: live splashes hit your scene, stay on moving characters, run, pool, "
             "dry and wash off.",
