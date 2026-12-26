@@ -88,12 +88,13 @@ GOATCOUNTER = ""   # GoatCounter site code, e.g. "jamzey" for jamzey.goatcounter
 NEWS = ("Soon", "Downpour 2.0: a rainy roadside diner, weather zones and lens flares", "downpour.html")
 # Each asset's accent colour, used for card glows, feature markers and its page's hero light.
 ACCENT = {"frostfall": "#7DB9E8", "downpour": "#3FA7B5", "carve": "#B8925A", "scorch": "#E25E22",
-          "editor-customizer": "#8B6CF0", "daybreak": "#E36F86", "crimson": "#B3202C", "assault-rifles": "#E8962E"}
+          "editor-customizer": "#8B6CF0", "daybreak": "#E36F86", "crimson": "#B3202C", "assault-rifles": "#E8962E",
+          "handguns": "#8FA05A"}
 
 # Every asset here has its manual at docs/<slug>.pdf (manual version, pages). Store pages link to these addresses: keep them.
 DOCS = {"frostfall": ("2.0.0", 21), "downpour": ("2.0.0", 41), "carve": ("1.1.0", 36), "scorch": ("2.0.0", 22),
         "editor-customizer": ("2.0.0", 30), "daybreak": ("1.5b", 23), "crimson": ("1.0.0", 20),
-        "assault-rifles": ("1.0.0", 16)}
+        "assault-rifles": ("1.0.0", 16), "handguns": ("1.0.0", 13)}
 
 def ext(href, text, cls=""):
     c = f' class="{cls}"' if cls else ""
@@ -584,6 +585,64 @@ ASSETS = [
         note="Original designs with fictional names and markings. Not affiliated with, endorsed by or licensed by any firearm "
              "manufacturer. Studio images and the 3D viewer show renders of the included models and textures; workshop "
              "images are captured in Unity.",
+    ),
+    dict(
+        # Not on the store yet, like the rifles: when it is live, fill in store= and drop status=.
+        # Texts follow Publishing/HandgunPack/AssetStore_Listing.md. No price here until it is on the store.
+        slug="handguns", name="Handguns Pack", sub="FPS Pistols for HDRP & URP", noun="handgun",
+        store="", version="1.0", status="Coming soon", hero="thumbnail", social="social",
+        pipelines=["HDRP", "URP"],
+        tag="Five realistic pistols you can fire, reload and take apart, and a workshop scene to show them in.",
+        lead="Slides run back, triggers pull, safeties click over and magazines drop. Every moving piece is its own "
+             "object, so you can pose it, script it or animate it your way. Five handguns, 88 separate parts, 15 "
+             "finishes and 4K textures, for HDRP and URP.",
+        videos=[],
+        spin=[
+            dict(id="zg45", name="ZG-45", finish="Blued", about="A steel .45 pistol with a swinging hammer, a grip safety and checkered grip panels.",
+                 facts=[("Separate parts", "20"), ("Moving controls", "8"), ("Length", "219 mm"), ("Finishes", "Blued, Stainless, Two-tone")]),
+            dict(id="zs9", name="ZS-9", finish="Black", about="A 9 mm pistol with a low slide, a railed frame and a safety blade in the trigger.",
+                 facts=[("Separate parts", "17"), ("Moving controls", "5"), ("Length", "213 mm"), ("Finishes", "Black, Tan, Olive")]),
+            dict(id="zv18", name="ZV-18", finish="Olive", about="A slab-sided 9 mm pistol with a fixed barrel, a light frame and a button safety.",
+                 facts=[("Separate parts", "15"), ("Moving controls", "6"), ("Length", "208 mm"), ("Finishes", "Black, Nickel, Olive")]),
+            dict(id="zp15", name="ZP-15", finish="Silver", about="A 9 mm target pistol with an outside hammer, a red front sight and a pull-down trigger guard.",
+                 facts=[("Separate parts", "18"), ("Moving controls", "7"), ("Length", "205 mm"), ("Finishes", "Black, Silver, Sand")]),
+            dict(id="zm20", name="ZM-20", finish="Tan", about="A full-size 9 mm service pistol with a removable sight plate and an accessory rail.",
+                 facts=[("Separate parts", "18"), ("Moving controls", "7"), ("Length", "204 mm"), ("Finishes", "Tan, Black, Two-tone")]),
+        ],
+        features=[
+            ("Every handgun comes apart", ["88 separate, named parts across the five handguns",
+                                           "Pull a whole handgun apart with one slider",
+                                           "Reach any part by its name in code"]),
+            ("Every control moves", ["33 moving controls: slides, triggers, hammers, safeties, magazines and more",
+                                     "Fire, rack and reload on every handgun",
+                                     "The slide stays open after the last round"]),
+            ("Holds up close", ["4K Base Color, Normal and Mask Map textures",
+                                "15 finishes, from blued steel and nickel to tan, sand and olive",
+                                "Fictional names and markings throughout"]),
+            ("Ready to place", ["15 prefabs, one for each finish, at real-world scale",
+                                "Four levels of detail on every handgun",
+                                "One script for all five, with a slider for each movement and calls such as Fire, Rack and Reload",
+                                "Marker points for the muzzle, ejection port, magazine, both hands and the aiming line"]),
+            ("A workshop to show them in", ["Look, Take apart, Action and Light: four pages in one interactive scene",
+                                            "Turn the handgun, pull parts and aim the bench lamp with the mouse",
+                                            "Shared by our weapon packs: import another one and its weapons join the rack"]),
+            ("Good to know", ["The actions are scripted: no animation clips, arms, sounds, muzzle effects or attachments",
+                              "Parts are made for their own handgun and do not swap between handguns",
+                              "Prefabs have no colliders, so you add the shape your game needs"]),
+        ],
+        gallery=[("cover", "Handguns Pack cover: five pistols hanging on a workshop pegboard", "whole"),
+                 ("01_five_handguns", "Five handguns in one pack"), ("02_take_apart", "Every handgun comes apart into its separate parts"),
+                 ("03_workshop", "The interactive workshop"), ("04_controls", "Every control responds"),
+                 ("05_moving_parts", "Moving parts up close"), ("06_zs9", "ZS-9"), ("07_zg45", "ZG-45"), ("08_zv18", "ZV-18"),
+                 ("09_zp15", "ZP-15"), ("10_zm20", "ZM-20"), ("11_finishes", "All 15 finishes"),
+                 ("12_close_zg45", "Engraving, scratches and checkered wood"), ("14_part_names", "Take apart: every part with its name"),
+                 ("15_part_focus", "A closer look at one part"), ("19_hdrp_urp", "The same workshop in HDRP and URP"),
+                 ("23_workshop_scene", "The five handguns in the workshop")],
+        specs=[("Unity", "Unity 6"), ("Render pipelines", "HDRP & URP (no Built-in)"), ("Contents", "5 handguns, 15 prefabs, 88 parts"),
+               ("Textures", "4096 x 4096, PBR metallic"), ("Demo scene", "Weapon Showcase workshop"), ("Manual", "13-page PDF")],
+        note="Original models inspired by modern and classic pistols, with fictional names and markings. Not affiliated with, "
+             "endorsed by or licensed by any firearm manufacturer. Studio images and the 3D viewer show renders of the included "
+             "models and textures; workshop images are captured in Unity.",
     ),
 ]
 
@@ -1124,14 +1183,14 @@ def spin_viewer(a):
     first = data[0]
     return f"""<section id="viewer" class="dark">
   <div class="wrap">
-    <div class="sec-head" data-anim="up"><div><div class="kicker">3D viewer</div><h2>Turn them <em>around</em></h2></div><p>Pick a rifle, drag to turn it, and pull the slider to take it apart.</p></div>
+    <div class="sec-head" data-anim="up"><div><div class="kicker">3D viewer</div><h2>Turn them <em>around</em></h2></div><p>Pick a {a.get("noun", "rifle")}, drag to turn it, and pull the slider to take it apart.</p></div>
     <div class="viewer">
       <div class="v-tabs">{tabs}</div>
       <div class="v-stage" tabindex="0" role="application" aria-label="{escape(first["name"])}. Drag, or use the arrow keys, to turn it.">
         <img class="v-poster" src="{first["poster"]}" alt="{escape(first["alt"])}" width="1600" height="900" loading="lazy" decoding="async" draggable="false">
         <canvas width="1600" height="900" aria-hidden="true"></canvas>
         <div class="v-load" aria-hidden="true"></div>
-        <p class="v-fail" role="status">The views could not be loaded. Check your connection and pick the rifle again.</p>
+        <p class="v-fail" role="status">The views could not be loaded. Check your connection and pick the {a.get("noun", "rifle")} again.</p>
         <p class="v-hint" data-text="Drag to turn · double-click to zoom">Drag to turn · double-click to zoom</p>
       </div>
       <div class="v-bar">
