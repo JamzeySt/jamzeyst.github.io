@@ -85,7 +85,7 @@ NEWSLETTER = ""    # signup page, e.g. "https://buttondown.com/jamzey"
 GOATCOUNTER = ""   # GoatCounter site code, e.g. "jamzey" for jamzey.goatcounter.com
 
 # The pill above the homepage headline: (label, text, link). Set to None to hide it.
-NEWS = ("Soon", "Downpour 2.0: a rainy roadside diner, weather zones and lens flares", "downpour.html")
+NEWS = ("New", "Downpour 2.0: a rainy roadside diner, weather zones and lens flares", "downpour.html")
 # Each asset's accent colour, used for card glows, feature markers and its page's hero light.
 ACCENT = {"frostfall": "#7DB9E8", "downpour": "#3FA7B5", "carve": "#B8925A", "scorch": "#E25E22",
           "editor-customizer": "#8B6CF0", "daybreak": "#E36F86", "crimson": "#B3202C", "assault-rifles": "#E8962E",
@@ -171,8 +171,6 @@ ASSETS = [
                ("Content", "Original; Cabin demo uses CC0 props (Poly Haven) & SUV (Jermesa Studio)")],
     ),
     dict(
-        # The store still sells 1.1 until 2.0 is approved. Once it is live: drop "coming to the Asset Store" from new= and specs,
-        # and change NEWS from "Soon" to "New".
         slug="downpour", name="Downpour", sub="Rain & Wet Surfaces for HDRP & URP",
         store="https://assetstore.unity.com/packages/package/415192", version="2.0", demo="https://jamzey.itch.io/downpour", hero="thumbnail",
         demo_label="Free demo (version 1.1, not 2.0)", social="social",
@@ -184,7 +182,7 @@ ASSETS = [
              "different weather for each place, and lens flares.",
         videos=[("Aodo_yMEnO4", "Downpour 1.1 update", "URP, rain lit by local lights & water on slopes"),
                 ("Shq2jn_EiPQ", "Downpour trailer", "Shown in version 1.0: rain & wet surfaces for HDRP")],
-        new=("New in 2.0 (free update, coming to the Asset Store)", [
+        new=("New in 2.0 (free update)", [
             "Roadside Diner demo: walk a neon-lit diner and gas station in a rainstorm, with nine marked spots that show "
             "what each feature does",
             "Weather Zones: a storm down the road, a dry tunnel, a street where the rain has passed, blended as you walk in",
@@ -225,7 +223,7 @@ ASSETS = [
                  ("15_lens_drops", "Raindrops on the camera lens"), ("16_presets", "The five weather presets")],
         specs=[("Unity", "6.0 LTS or newer"), ("Render pipelines", "HDRP 17.0+ & URP 17.0+"),
                ("Platforms", "Desktop and console class; no WebGL or XR"),
-               ("Version", "2.0, coming to the Asset Store (1.1 is there now)"),
+               ("Version", "2.0"),
                ("Demo scenes", "Roadside Diner, Showcase street & minimal"), ("Content", "100% original")],
     ),
     dict(
