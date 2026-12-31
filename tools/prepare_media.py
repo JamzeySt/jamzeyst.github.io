@@ -61,7 +61,8 @@ GALLERY = {
     "crimson": ("Crimson/StoreMedia", ".png", [
         ("Crimson/StoreMedia/KeyImages/Cover_1950x1300.png", "cover"), "01_Hero", "02_Live_Splash", "03_Characters",
         "04_Marks", "05_Pools", "06_Arteries", "07_Drying", "08_Washing", "09_Presets", "10_Gore_Levels",
-        "11_Any_Material", "12_HDRP_And_URP", "13_Shooting_Range", "14_Tools", "15_Features", "16_Scripting"]),
+        "11_Any_Material", "12_Footprints", "13_Drag_Trails", "14_Orthographic",
+        "15_HDRP_And_URP", "16_Shooting_Range", "17_Tools", "18_Features", "19_Scripting"]),
     # StoreImages_v2 only (older sets show the old bolt handles); no 20_texture_maps here, because it shows the texture sheets.
     "assault-rifles": ("WeaponShowcase/StoreImages_v2", ".png", [
         ("WeaponShowcase/KeyImages_v2/C_workshop_cover_1950x1300.png", "cover"), "01_five_rifles", "02_take_apart", "03_workshop",

@@ -14,6 +14,8 @@ The old address, https://0jamzey0.github.io/, forwards every page here.
   files or use `--force <slug>`.
 - **CSS and scripts:** edit `css/*.css` and `js/*.js`. `build.py` makes the `.min.css` and `.min.js` files the pages load
   (`BUNDLES`), so run it after every edit and never edit those by hand.
+- **Update in store review:** publish it right away as "coming soon": keep `version=`, add `soon="<new version>"` and a `new=` list to the
+  asset in `build.py`, and set `NEWS` to `("Coming soon", ...)`. Once the store approves it, set `version=` and drop `soon=`.
 - Fonts are self-hosted in `fonts/`.
 - `build.py` also writes `404.html`, `sitemap.xml` and `robots.txt`, and puts schema.org structured data and a
   canonical link in every page. Seasonal snow is `SNOW` near the top of `build.py`; the homepage news pill is `NEWS`.

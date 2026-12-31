@@ -85,7 +85,7 @@ NEWSLETTER = ""    # signup page, e.g. "https://buttondown.com/jamzey"
 GOATCOUNTER = ""   # GoatCounter site code, e.g. "jamzey" for jamzey.goatcounter.com
 
 # The pill above the homepage headline: (label, text, link). Set to None to hide it.
-NEWS = ("New", "Downpour 2.0: a rainy roadside diner, weather zones and lens flares", "downpour.html")
+NEWS = ("Coming soon", "Crimson 1.5: footprints, drag trails and orthographic cameras", "crimson.html")
 # Each asset's accent colour, used for card glows, feature markers and its page's hero light.
 ACCENT = {"frostfall": "#7DB9E8", "downpour": "#3FA7B5", "carve": "#B8925A", "scorch": "#E25E22",
           "editor-customizer": "#8B6CF0", "daybreak": "#E36F86", "crimson": "#B3202C", "assault-rifles": "#E8962E",
@@ -93,7 +93,7 @@ ACCENT = {"frostfall": "#7DB9E8", "downpour": "#3FA7B5", "carve": "#B8925A", "sc
 
 # Every asset here has its manual at docs/<slug>.pdf (manual version, pages). Store pages link to these addresses: keep them.
 DOCS = {"frostfall": ("2.0.0", 21), "downpour": ("2.0.0", 41), "carve": ("1.1.0", 36), "scorch": ("2.0.0", 22),
-        "editor-customizer": ("2.0.0", 30), "daybreak": ("1.5b", 23), "crimson": ("1.0.0", 20),
+        "editor-customizer": ("2.0.0", 30), "daybreak": ("1.5b", 23), "crimson": ("1.5.0", 24),
         "assault-rifles": ("1.0.0", 16), "handguns": ("1.0.0", 13)}
 
 def ext(href, text, cls=""):
@@ -475,15 +475,24 @@ ASSETS = [
     ),
     dict(
         # social = the link-preview image (img/crimson/social.jpg).
+        # soon = an update in store review, shown as "coming soon". Once approved: version="1.5", drop soon=, fix the texts that say so.
         slug="crimson", name="Crimson", sub="Volumetric Blood for HDRP & URP",
-        store="https://assetstore.unity.com/packages/slug/435048", demo="https://jamzey.itch.io/crimson", version="1.0", hero="card", social="social",
+        store="https://assetstore.unity.com/packages/slug/435048", demo="https://jamzey.itch.io/crimson", version="1.0", soon="1.5", hero="card", social="social",
         pipelines=["HDRP", "URP"],
         tag="Blood that behaves like a liquid: live splashes hit your scene, stay on moving characters, run, pool, "
             "dry and wash off.",
         lead="One line of code throws a splash that is simulated on the GPU and collides with your scene and your "
              "characters. What lands marks the surface, runs down the body it hit, gathers into pools, dries from "
              "glossy red to matte brown and washes off in water. It works over the materials you already use.",
-        videos=[("BT5x9QMmTsU", "Crimson trailer", "Live splashes, blood on characters, pools, drying & washing")],
+        videos=[("BT5x9QMmTsU", "Crimson trailer", "Shown in version 1.0: live splashes, blood on characters, pools, drying & washing")],
+        new=("New in 1.5", ["Footprints: feet that step in blood leave boot, shoe or bare foot prints that fade with every step",
+                            "Drag trails: bodies, ragdolls and props that slide through blood smear it until they run dry",
+                            "Pools run over edges and down steps, kerbs, ramps and table sides",
+                            "Orthographic cameras in HDRP and URP, for top-down, isometric and tactical games",
+                            "Optional: blood also lands where the camera isn't looking, and stays readable from far away",
+                            "Crimson.Pool: one call for a pool of blood where you want it",
+                            "Shooting Range: drag bodies through their own blood and leave footprints",
+                            "Starting a pool takes about half the time it did in 1.0"]),
         features=[
             ("Live splashes", ["Every hit is a fresh GPU simulation, not a baked clip: impacts, slashes, splashes, "
                                "arterial jets, streams and drips",
@@ -518,14 +527,17 @@ ASSETS = [
                  ("09_presets", "Four presets, plus your own: one switch recolours every layer"),
                  ("10_gore_levels", "Gore levels for age ratings, down to none"),
                  ("11_any_material", "Any material: no shader conversion, cut-outs keep their holes"),
-                 ("12_hdrp_and_urp", "The same blood in HDRP and URP, in one package"),
-                 ("13_shooting_range", "Playable shooting range with entry and exit wounds, ragdolls and pools"),
-                 ("14_tools", "The Start Screen finds what is missing and fixes it"),
-                 ("15_features", "Feature list"), ("16_scripting", "A small C# API")],
+                 ("12_footprints", "Coming in 1.5: footprints that fade with every step"),
+                 ("13_drag_trails", "Coming in 1.5: drag trails, bodies and props smear blood until they run dry"),
+                 ("14_orthographic", "Coming in 1.5: orthographic cameras"),
+                 ("15_hdrp_and_urp", "The same blood in HDRP and URP, in one package"),
+                 ("16_shooting_range", "Playable shooting range with entry and exit wounds, ragdolls and pools"),
+                 ("17_tools", "The Start Screen finds what is missing and fixes it"),
+                 ("18_features", "Feature list"), ("19_scripting", "A small C# API")],
         specs=[("Unity", "6.0 LTS or newer"), ("Render pipelines", "HDRP 17.0+ & URP 17.0+"),
                ("Graphics", "Compute shaders and async GPU readback (no OpenGL, no WebGL)"),
-               ("Version", "1.0"), ("Demo scenes", "Crime scene, Shooting Range, Showcase, Review & Minimal"),
-               ("Manual", "20-page PDF")],
+               ("Version", "1.0 (1.5 coming soon)"), ("Demo scenes", "Crime scene, Shooting Range, Showcase, Review & Minimal"),
+               ("Manual", "24-page PDF (for 1.5)")],
     ),
     dict(
         # Not on the store yet: store="" shows "Coming soon". When it is live, fill in the address and drop status=.
@@ -855,7 +867,7 @@ def video(vid, title, note):
 def card(a, wide=False):
     ribbon = f'<span class="ribbon">Version {escape(a["version"])}</span>' if wide and a.get("version") else ""
     return f"""<a class="card{' wide' if wide else ''}" href="{a['slug']}.html"{accent(a)}>
-  <div class="shot">{f'<span class="status">{a["status"]}</span>' if a.get("status") else ""}{picture(f"img/{a['slug']}/card.webp", CARD_SIZES if not wide else "(max-width: 960px) 100vw, 720px", f'''<img src="{img(f"img/{a['slug']}/card.webp")}" alt="{a['name']}" loading="lazy" decoding="async" width="960" height="540">''', 960)}</div>
+  <div class="shot">{f'<span class="status">{a["status"]}</span>' if a.get("status") else f'<span class="status">{a["soon"]} coming soon</span>' if a.get("soon") else ""}{picture(f"img/{a['slug']}/card.webp", CARD_SIZES if not wide else "(max-width: 960px) 100vw, 720px", f'''<img src="{img(f"img/{a['slug']}/card.webp")}" alt="{a['name']}" loading="lazy" decoding="async" width="960" height="540">''', 960)}</div>
   <div class="body">
     {ribbon}{chips(a)}
     <h3>{a['name']}</h3>
@@ -878,7 +890,7 @@ def doc_card(a):
   <div class="body">
     <h3>{a['name']}</h3>
     <span class="tag">{escape(a['sub'])}</span>
-    <p>Manual {ver} · {pages} pages · PDF</p>
+    <p>Manual {ver}{' (coming soon)' if a.get('soon') else ''} · {pages} pages · PDF</p>
     <span class="more">Read the manual <i>→</i></span>
   </div>
   <span class="glare" aria-hidden="true"></span>
@@ -1242,7 +1254,7 @@ def product(a):
   <div class="wrap">
     <div>
       <a class="crumb" href="index.html#assets">← All assets</a>
-      <div class="chips">{chips(a)[len('<div class="chips">'):-len("</div>")]}<span class="chip ver">v{escape(a["version"])}</span></div>
+      <div class="chips">{chips(a)[len('<div class="chips">'):-len("</div>")]}<span class="chip ver">v{escape(a["version"])}</span>{f'<span class="chip ver">v{escape(a["soon"])} coming soon</span>' if a.get("soon") else ""}</div>
       <h1 style="margin-top:16px">{a['name']}</h1>
       <p class="sub">{escape(a['sub'])}</p>
       <p class="lead">{escape(a['lead'])}</p>
@@ -1278,7 +1290,7 @@ def product(a):
   <div class="wrap">
     <div class="sec-head" data-anim="up"><div><div class="kicker">Features</div><h2>What's <em>inside</em></h2></div></div>
     <div class="features" data-anim="stagger">
-{"".join(f'<div class="feature{" wide" if i == 0 and "new" in a else ""}"><h3>{escape(t)}</h3><ul>{"".join(f"<li>{escape(x)}</li>" for x in items)}</ul></div>' for i, (t, items) in enumerate(([a["new"]] if "new" in a else []) + a['features']))}
+{"".join(f'<div class="feature{" wide" if i == 0 and "new" in a else ""}"><h3>{escape(t)}</h3><ul>{"".join(f"<li>{escape(x)}</li>" for x in items)}</ul></div>' for i, (t, items) in enumerate(([(a["new"][0] + (" · Coming soon" if a.get("soon") else ""), a["new"][1])] if "new" in a else []) + a['features']))}
     </div>
   </div>
 </section>
