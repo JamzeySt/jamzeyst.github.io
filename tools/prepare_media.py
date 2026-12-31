@@ -73,6 +73,11 @@ GALLERY = {
         ("HandgunPack/KeyImages/masters/cover_1950x1300_master.png", "cover"), "01_five_handguns", "02_take_apart", "03_workshop",
         "04_controls", "05_moving_parts", "06_zs9", "07_zg45", "08_zv18", "09_zp15", "10_zm20", "11_finishes", "12_close_zg45",
         "14_part_names", "15_part_focus", "19_hdrp_urp", "23_workshop_scene"]),
+    # Same images, same order as the Fab listing; no 13_texture_maps here, because it shows the texture sheets.
+    "handguns-vol2": ("HandgunPackVol2/Fab/Gallery", ".jpg", [
+        ("HandgunPackVol2/Fab/Thumbnail.jpg", "cover"), "01_all_finishes", "02_hands_on", "03_animations", "04_take_apart", "05_zt9",
+        "06_zd17", "07_zx9", "08_zl9", "09_zenon_pistol", "10_close", "11_sockets", "12_detail_levels", "14_workshop_map",
+        "15_contents"]),
 }
 CARD = {"handguns": "HandgunPack/KeyImages/masters/youtube_1280x720_master.png",
         "assault-rifles": "WeaponShowcase/KeyImages_v2/C_workshop_youtube_1280x720.png",
@@ -80,7 +85,8 @@ CARD = {"handguns": "HandgunPack/KeyImages/masters/youtube_1280x720_master.png",
         "editor-customizer": "Editor Customizer/StoreMedia_v5/KeyImages/YouTube_Thumbnail_v5_1280x720.png",
         "downpour": "Downpour/v20_media/StoreMedia/KeyImages/YouTube_Thumbnail_1280x720.png",
         "frostfall": F2 + "A_replaces_old/key_images/Fab_Thumbnail_1920x1080.jpg"}
-HERO = {"handguns": "HandgunPack/KeyImages/masters/youtube_1280x720_master.png",
+HERO = {"handguns-vol2": "HandgunPackVol2/Fab/Thumbnail.jpg",
+        "handguns": "HandgunPack/KeyImages/masters/youtube_1280x720_master.png",
         "assault-rifles": "WeaponShowcase/KeyImages_v2/C_workshop_youtube_1280x720.png",
         "frostfall": F2 + "A_replaces_old/key_images/Fab_Thumbnail_1920x1080.jpg",
         "downpour": "Downpour/v20_media/StoreMedia/JPG_4K/01_Hero.jpg"}
@@ -132,6 +138,8 @@ def main():
         save(Image.open(f"{MEDIA}/WeaponShowcase/KeyImages_v2/C_workshop_social_1200x630.png"), f"{SITE}/img/assault-rifles/social.jpg", 1200, 88)
     if not ONLY or "handguns" in ONLY:
         save(Image.open(f"{MEDIA}/HandgunPack/KeyImages/social_1200x630.png"), f"{SITE}/img/handguns/social.jpg", 1200, 88)
+    if not ONLY or "handguns-vol2" in ONLY:
+        save(Image.open(f"{MEDIA}/HandgunPackVol2/Web/social_1200x630.png"), f"{SITE}/img/handguns-vol2/social.jpg", 1200, 88)
 
     if not LOGO:
         print("media ok (logo, social image and favicon unchanged)")

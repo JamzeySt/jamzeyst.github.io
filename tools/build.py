@@ -85,16 +85,16 @@ NEWSLETTER = ""    # signup page, e.g. "https://buttondown.com/jamzey"
 GOATCOUNTER = ""   # GoatCounter site code, e.g. "jamzey" for jamzey.goatcounter.com
 
 # The pill above the homepage headline: (label, text, link). Set to None to hide it.
-NEWS = ("Coming soon", "Crimson 1.5: footprints, drag trails and orthographic cameras", "crimson.html")
+NEWS = ("Coming soon", "Handguns Pack Vol.2: five rigged pistols for Unreal Engine", "handguns-vol2.html")
 # Each asset's accent colour, used for card glows, feature markers and its page's hero light.
 ACCENT = {"frostfall": "#7DB9E8", "downpour": "#3FA7B5", "carve": "#B8925A", "scorch": "#E25E22",
           "editor-customizer": "#8B6CF0", "daybreak": "#E36F86", "crimson": "#B3202C", "assault-rifles": "#E8962E",
-          "handguns": "#8FA05A"}
+          "handguns": "#8FA05A", "handguns-vol2": "#6C8FCB"}
 
 # Every asset here has its manual at docs/<slug>.pdf (manual version, pages). Store pages link to these addresses: keep them.
 DOCS = {"frostfall": ("2.0.0", 21), "downpour": ("2.0.0", 41), "carve": ("1.1.0", 36), "scorch": ("2.0.0", 22),
         "editor-customizer": ("2.0.0", 30), "daybreak": ("1.5b", 23), "crimson": ("1.5.0", 24),
-        "assault-rifles": ("1.0.0", 16), "handguns": ("1.0.0", 13)}
+        "assault-rifles": ("1.0.0", 16), "handguns": ("1.0.0", 13), "handguns-vol2": ("1.0.0", 15)}
 
 def ext(href, text, cls=""):
     c = f' class="{cls}"' if cls else ""
@@ -654,6 +654,63 @@ ASSETS = [
              "endorsed by or licensed by any firearm manufacturer. Studio images and the 3D viewer show renders of the included "
              "models and textures; workshop images are captured in Unity.",
     ),
+    dict(
+        # The first asset for Unreal Engine: engine="Unreal Engine" makes its buttons say Fab instead of the Asset Store.
+        # Submitted on Fab 2026-12-31: when it is live, fill in store= and drop status=. No price here until then.
+        # Texts follow Publishing/HandgunPackVol2/Fab_Listing.md.
+        slug="handguns-vol2", name="Handguns Pack Vol.2", sub="Rigged FPS Pistols for Unreal Engine", noun="handgun",
+        engine="Unreal Engine", store="", version="1.0", status="Coming soon", hero="thumbnail", social="social",
+        pipelines=["Unreal Engine 5"], chipset=("Unreal Engine 5",),
+        tag="Five realistic, fully rigged pistols with 71 weapon animations, and a workshop map to try them in.",
+        lead="Slides run back, triggers pull, hammers fall, safeties click over and magazines drop. Every moving piece has its "
+             "own bone, so you can play the included animations or drive the parts yourself. Five handguns, 14 finishes and "
+             "4K textures, for Unreal Engine 5.7 and 5.9.",
+        videos=[],
+        spin=[
+            dict(id="zt9", name="ZT-9", finish="Two-tone", about="An all-metal 9 mm match pistol with a low slide, an outside hammer and a safety lever on both sides.",
+                 facts=[("Separate parts", "16"), ("Animations", "16"), ("Length", "214 mm"), ("Finishes", "Two-tone, Silver, Black, Black and blue")]),
+            dict(id="zd17", name="ZD-17", finish="Tan", about="A polymer-framed 9 mm service pistol with a safety blade in the trigger.",
+                 facts=[("Separate parts", "13"), ("Animations", "11"), ("Length", "207 mm"), ("Finishes", "Black, Tan, Green")]),
+            dict(id="zx9", name="ZX-9", finish="Grey", about="A 9 mm pistol with a turning barrel, a hammer and a safety on the slide.",
+                 facts=[("Separate parts", "14"), ("Animations", "17"), ("Length", "196 mm"), ("Finishes", "Black, Tan, Grey")]),
+            dict(id="zl9", name="ZL-9", finish="Green", about="A slim 9 mm pistol with a very low slide.",
+                 facts=[("Separate parts", "12"), ("Animations", "11"), ("Length", "195 mm"), ("Finishes", "Black, Tan, Green")]),
+            dict(id="zenonpistol", name="Zenon Pistol", finish="Two-tone", about="A 9 mm pistol with a compensator, a hammer and a thumb safety.",
+                 facts=[("Separate parts", "11"), ("Animations", "16"), ("Length", "194 mm"), ("Finishes", "Two-tone")]),
+        ],
+        features=[
+            ("Rigged and animated", ["71 weapon animations: fire, last shot, rack, reload, magazine out and in, take apart and more",
+                                     "One bone for each of the 66 parts",
+                                     "60 frames a second, in place, no root motion"]),
+            ("Works out of the box", ["A working Blueprint for every handgun: Fire, Pull Slide, Reload, Take Apart",
+                                      "It counts rounds and locks the slide open on an empty magazine",
+                                      "The magazine can come out while the slide is locked back"]),
+            ("Holds up close", ["4K Base Color, Normal and packed Occlusion, Roughness and Metallic textures",
+                                "14 finishes, from two-tone and silver to tan, green and blue",
+                                "Fictional names and markings throughout"]),
+            ("Ready for your project", ["Real-world scale, all facing the same way",
+                                        "Sockets for the muzzle, ejection port, magazine well, both hands, the aiming line and the accessory rail",
+                                        "Five loose magazines with collision, to drop or pick up",
+                                        "Four levels of detail on every handgun"]),
+            ("A workshop to try them in", ["Press Play and click any of the 14 pistols on the pegboard",
+                                           "Pull the trigger, hold the slide back, take the magazine out",
+                                           "Take the whole pistol apart, then hang it back on the board"]),
+            ("Good to know", ["The animations move the weapon only: no arms, sounds, muzzle effects or attachments",
+                              "Damage, projectiles and character code are not included",
+                              "Parts are made for their own handgun and do not swap between handguns"]),
+        ],
+        gallery=[("cover", "Handguns Pack Vol.2 cover: five pistols in a dark studio"), ("01_all_finishes", "All 14 finishes"),
+                 ("02_hands_on", "Pick them up and try them in the workshop map"), ("03_animations", "71 weapon animations"),
+                 ("04_take_apart", "Every handgun comes apart"), ("05_zt9", "ZT-9"), ("06_zd17", "ZD-17"), ("07_zx9", "ZX-9"),
+                 ("08_zl9", "ZL-9"), ("09_zenon_pistol", "Zenon Pistol"), ("10_close", "Engraving, scratches and textured grips up close"),
+                 ("11_sockets", "Sockets in place on every handgun"), ("12_detail_levels", "Four levels of detail"),
+                 ("14_workshop_map", "The workshop map is included"), ("15_contents", "What is in the pack")],
+        specs=[("Unreal Engine", "5.7 and 5.9"), ("Platform", "Windows"), ("Contents", "5 handguns, 71 animations, 8 Blueprints"),
+               ("Textures", "4096 x 4096, PBR metallic"), ("Demo map", "Interactive workshop"), ("Manual", "15-page PDF")],
+        note="Original models inspired by modern pistols, with fictional names and markings. Not affiliated with, endorsed by or "
+             "licensed by any firearm manufacturer. Gallery images are captured in Unreal Engine; the 3D viewer shows renders of "
+             "the included models and textures.",
+    ),
 ]
 
 UPCOMING = [
@@ -734,10 +791,14 @@ def chips(a):
         f'<span class="chip{" on" if p in a["pipelines"] else ""}">{p}</span>'
         for p in a.get("chipset", ("HDRP", "URP"))) + "</div>"
 
+def shop(a):
+    """Where the asset is sold, as it reads in a sentence."""
+    return "Fab" if a.get("engine") else "the Asset Store"
+
 def store_button(a, label):
     if a["store"]:
         return f'<a class="btn btn-primary" href="{a["store"]}" target="_blank" rel="noopener">{label}</a>'
-    return '<span class="btn btn-soon" aria-disabled="true">Coming soon to the Asset Store</span>'
+    return '<span class="btn btn-soon" aria-disabled="true">Coming soon to ' + shop(a) + "</span>"
 
 SNOW_BTN = (
     '<button class="snow-toggle" type="button" aria-label="Falling snow" aria-pressed="true" title="Turn the snow off">'
@@ -843,7 +904,7 @@ FOOT = f"""<footer>
         <li><a href="mailto:{EMAIL}">{EMAIL}</a></li>
       </ul>
     </div>
-    <p class="fine">© 2026 Jamzey St. Unity is a trademark of Unity Technologies; this site is not affiliated with Unity.</p>
+    <p class="fine">© 2026 Jamzey St. Unity is a trademark of Unity Technologies and Unreal is a trademark of Epic Games; this site is not affiliated with either.</p>
   </div>
 </footer>
 <button class="to-top" type="button" aria-label="Back to top"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
@@ -897,7 +958,7 @@ def doc_card(a):
 </a>"""
 
 def documentation():
-    return head("Documentation · Jamzey St.", "Read the manual of every Jamzey St. asset for Unity online: setup, every setting, "
+    return head("Documentation · Jamzey St.", "Read the manual of every Jamzey St. asset for Unity and Unreal Engine online: setup, settings, "
                 "scripting and troubleshooting.", "documentation.html", image="social",
                 ld=jsonld(ORG, crumbs("Documentation", "documentation.html"))) + f"""
 <main id="main">
@@ -943,13 +1004,13 @@ def reel():
 def index():
     # One video per asset on the homepage (its main trailer); updates stay on the product pages.
     vids = [a["videos"][0] for a in sorted(ASSETS, key=lambda a: bool(a["store"])) if a["videos"]]
-    live = sum(1 for a in ASSETS if a["store"])
+    live = sum(1 for a in ASSETS if a["store"] and not a.get("engine"))
     return head("Jamzey St. · Weather, surfaces & VFX for Unity",
                 "Drop-in environment tools for Unity: deformable snow, rain and wet surfaces, spreading fire, and "
                 "silhouette parallax occlusion mapping for HDRP and URP.",
                 ld=jsonld(ORG, {"@type": "WebSite", "@id": URL + "#site", "name": "Jamzey St.", "url": URL,
                                 "publisher": {"@id": URL + "#org"}},
-                          {"@type": "ItemList", "name": "Jamzey St. assets for Unity", "itemListElement": [
+                          {"@type": "ItemList", "name": "Jamzey St. assets for Unity and Unreal Engine", "itemListElement": [
                               {"@type": "ListItem", "position": i + 1, "url": f"{URL}{a['slug']}.html", "name": a["name"]}
                               for i, a in enumerate(ASSETS)]}),
                 videos=True) + f"""
@@ -1241,6 +1302,9 @@ def product(a):
            "publisher": {"@id": URL + "#org"}, "author": {"@id": URL + "#org"}}
     if "spin" in a:
         app["softwareRequirements"] = "Unity 6"
+    if "engine" in a:
+        app["applicationSubCategory"] = f"{a['engine']} asset pack"
+        app["softwareRequirements"] = f"{a['engine']} " + dict(a["specs"])[a["engine"]]
     if a["store"]:
         app["installUrl"] = a["store"]
     if a.get("social"):
@@ -1259,7 +1323,7 @@ def product(a):
       <p class="sub">{escape(a['sub'])}</p>
       <p class="lead">{escape(a['lead'])}</p>
       <div class="cta">
-        {store_button(a, "Get it on the Asset Store")}
+        {store_button(a, f"Get it on {shop(a)}")}
         {ext(a["demo"], a.get("demo_label", "Try the free demo"), "btn btn-ghost") if a.get("demo") else ""}
         {'<a class="btn btn-ghost" href="#viewer">Open the 3D viewer</a>' if "spin" in a else ""}{'<a class="btn btn-ghost" href="#video">Watch the trailer</a>' if vids else ""}
         {ext(doc_url(a), "Documentation", "btn btn-ghost")}
@@ -1313,7 +1377,7 @@ def product(a):
     <p class="p-note">{escape(a['note'])}</p>""" if a.get("note") else ""}
     <div class="p-cta" data-anim="up">
       <div><h3>{escape(a['name'])}</h3><p>{escape(a['tag'])}</p></div>
-      <div class="row">{store_button(a, f"View {a['name']} on the Asset Store")}{ext(a["demo"], a.get("demo_label", "Try the free demo"), "btn btn-ghost") if a.get("demo") else ""}{ext(doc_url(a), "Read the manual", "btn btn-ghost")}</div>
+      <div class="row">{store_button(a, f"View {a['name']} on {shop(a)}")}{ext(a["demo"], a.get("demo_label", "Try the free demo"), "btn btn-ghost") if a.get("demo") else ""}{ext(doc_url(a), "Read the manual", "btn btn-ghost")}</div>
     </div>
   </div>
 </section>
